@@ -1,5 +1,6 @@
 import React, { useState, memo } from 'react';
 import { PRODUCT_CATEGORIES } from '../data/mockData.js';
+import { responsiveImage } from '../utils/images.js';
 
 const FRAME_CATEGORIES = PRODUCT_CATEGORIES.filter((c) =>
   ['cat-eyeglasses', 'cat-sunglasses', 'cat-designer', 'cat-kids'].includes(c.id)
@@ -32,13 +33,11 @@ const CategoryCard = memo(function CategoryCard({ cat }) {
       {/* Photo with high visual priority */}
       <div className="relative h-48 sm:h-52 overflow-hidden bg-surface-container">
         <img
-          src={cat.image}
-          alt={cat.name}
+          {...responsiveImage(cat.image, '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw')}
+          alt={`${cat.name} at Dey Optical, Beliatore`}
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           loading="lazy"
           decoding="async"
-          width="400"
-          height="220"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10" />
 
@@ -198,13 +197,11 @@ function EyewearSectionComponent() {
                 {/* Image */}
                 <div className="relative md:w-56 lg:w-64 h-48 md:h-auto overflow-hidden flex-shrink-0 bg-surface-container">
                   <img
-                    src={cat.image}
-                    alt={cat.name}
+                    {...responsiveImage(cat.image, '(min-width: 768px) 256px, 100vw')}
+                    alt={`${cat.name} at Dey Optical, Beliatore`}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                     loading="lazy"
                     decoding="async"
-                    width="400"
-                    height="240"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-black/50 via-transparent to-transparent" />
                   <div className="absolute top-3 left-3">
@@ -272,7 +269,7 @@ function EyewearSectionComponent() {
       <div data-animate="fade-up" className="mt-8 sm:mt-10 text-center">
         <div className="inline-flex flex-col sm:flex-row gap-4 items-center bg-surface-container-low border border-outline-variant/30 rounded-3xl p-5 sm:p-6 max-w-2xl mx-auto shadow-sm">
           <div className="text-left">
-            <h4 className="font-bold text-[16px] sm:text-[17px] text-on-surface mb-0.5">Need help choosing your lenses or frame?</h4>
+            <h2 className="font-bold text-[16px] sm:text-[17px] text-on-surface mb-0.5">Need help choosing your lenses or frame?</h2>
             <p className="text-[13px] text-secondary">Our optometrists will help you select the ideal frame and power diopters for your eyes.</p>
           </div>
           <a

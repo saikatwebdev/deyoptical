@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
 import { AT_DATA } from '../data/mockData.js';
 import { animateModalIn } from '../utils/animations.js';
+import { responsiveImage } from '../utils/images.js';
 
 // Pre-computed rotation angles for stacked card realism (Aceternity style)
 const ROTATIONS = [-6, 5, -8, 7, -4, 6, -5, 8];
@@ -111,14 +112,12 @@ export const AnimatedTestimonials = memo(function AnimatedTestimonials({
               >
                 <div className="relative h-full w-full rounded-3xl overflow-hidden shadow-2xl border border-white/40 bg-surface-container">
                   <img
-                    src={testimonial.src || testimonial.img}
-                    alt={testimonial.name}
+                    {...responsiveImage(testimonial.src || testimonial.img, '(min-width: 768px) 448px, 90vw')}
+                    alt={`${testimonial.name}, Dey Optical customer`}
                     draggable={false}
                     className="h-full w-full object-cover object-center select-none"
                     loading="lazy"
                     decoding="async"
-                    width="448"
-                    height="384"
                   />
                   {/* Subtle vignette gradient */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none" />

@@ -1,5 +1,6 @@
 import React, { useState, useRef, useCallback, memo } from 'react';
 import { animateFadeUp } from '../utils/animations.js';
+import { responsiveImage } from '../utils/images.js';
 
 const SERVICES = [
   'Comprehensive Computerized Eye Examination',
@@ -96,13 +97,11 @@ function BookingSectionComponent() {
               <div className="flex items-center gap-3.5 pb-6 border-b border-outline-variant/30">
                 <div className="bg-white rounded-2xl p-2 shadow-xs border border-outline-variant/30 flex items-center justify-center flex-shrink-0">
                   <img
-                    src="images/other/newlogo.png"
-                    alt="Dey Optical Beliatore"
+                    {...responsiveImage('images/other/newlogo.png', '44px')}
+                    alt="Dey Optical logo"
                     className="h-10 sm:h-11 w-auto object-contain"
                     loading="lazy"
                     decoding="async"
-                    width="140"
-                    height="44"
                   />
                 </div>
                 <div>

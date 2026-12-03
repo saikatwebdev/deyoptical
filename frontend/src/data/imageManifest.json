@@ -1,0 +1,239 @@
+{
+  "images/about/about-clinic.png": {
+    "w": 1024,
+    "h": 1536,
+    "v": [
+      480,
+      768,
+      1024
+    ]
+  },
+  "images/carousel/hero-carousel-1.png": {
+    "w": 1024,
+    "h": 1536,
+    "v": [
+      480,
+      768,
+      1024
+    ]
+  },
+  "images/carousel/hero-carousel-2.png": {
+    "w": 1024,
+    "h": 1536,
+    "v": [
+      480,
+      768,
+      1024
+    ]
+  },
+  "images/carousel/hero-carousel-3.png": {
+    "w": 1024,
+    "h": 1536,
+    "v": [
+      480,
+      768,
+      1024
+    ]
+  },
+  "images/carousel/hero-carousel-4.png": {
+    "w": 1024,
+    "h": 1536,
+    "v": [
+      480,
+      768,
+      1024
+    ]
+  },
+  "images/carousel/hero-carousel-5.png": {
+    "w": 1672,
+    "h": 941,
+    "v": [
+      480,
+      768,
+      1024
+    ]
+  },
+  "images/carousel/hero-carousel-6.png": {
+    "w": 1024,
+    "h": 1536,
+    "v": [
+      480,
+      768,
+      1024
+    ]
+  },
+  "images/doctors/doctor-soumen.jpg": {
+    "w": 275,
+    "h": 245,
+    "v": [
+      275
+    ]
+  },
+  "images/doctors/optometrist-apurbo.jpg": {
+    "w": 330,
+    "h": 255,
+    "v": [
+      280
+    ]
+  },
+  "images/facilities/facility-acetate-showcase.jpg": {
+    "w": 1024,
+    "h": 718,
+    "v": [
+      480,
+      800,
+      1024
+    ]
+  },
+  "images/facilities/facility-diagnostic-suite.jpg": {
+    "w": 1024,
+    "h": 748,
+    "v": [
+      480,
+      800,
+      1024
+    ]
+  },
+  "images/facilities/facility-edging-lab.jpg": {
+    "w": 1024,
+    "h": 640,
+    "v": [
+      480,
+      800,
+      1024
+    ]
+  },
+  "images/facilities/facility-pediatric-screening.jpg": {
+    "w": 1024,
+    "h": 622,
+    "v": [
+      480,
+      800,
+      1024
+    ]
+  },
+  "images/facilities/facility-slit-lamp-biocheck.png": {
+    "w": 1024,
+    "h": 700,
+    "v": [
+      480,
+      800,
+      1024
+    ]
+  },
+  "images/facilities/facility-spectacle-fitting.png": {
+    "w": 1672,
+    "h": 941,
+    "v": [
+      480,
+      800,
+      1024
+    ]
+  },
+  "images/other/logo.png": {
+    "w": 1536,
+    "h": 1024,
+    "v": [
+      96,
+      192,
+      384
+    ]
+  },
+  "images/other/newlogo.png": {
+    "w": 1254,
+    "h": 1254,
+    "v": [
+      96,
+      192,
+      384
+    ]
+  },
+  "images/services/service-bluecut-lenses.png": {
+    "w": 786,
+    "h": 528,
+    "v": [
+      400,
+      640
+    ]
+  },
+  "images/services/service-designer-frames.png": {
+    "w": 564,
+    "h": 466,
+    "v": [
+      400,
+      564
+    ]
+  },
+  "images/services/service-eyeglasses.png": {
+    "w": 556,
+    "h": 428,
+    "v": [
+      400,
+      556
+    ]
+  },
+  "images/services/service-kids-eyewear.png": {
+    "w": 800,
+    "h": 500,
+    "v": [
+      400,
+      640
+    ]
+  },
+  "images/services/service-progressive-lenses.png": {
+    "w": 702,
+    "h": 432,
+    "v": [
+      400,
+      640
+    ]
+  },
+  "images/services/service-sunglasses.png": {
+    "w": 800,
+    "h": 500,
+    "v": [
+      400,
+      640
+    ]
+  },
+  "images/testimonials/testimonial-abhishek.png": {
+    "w": 870,
+    "h": 648,
+    "v": [
+      400,
+      800
+    ]
+  },
+  "images/testimonials/testimonial-bratati.png": {
+    "w": 1076,
+    "h": 674,
+    "v": [
+      400,
+      800
+    ]
+  },
+  "images/testimonials/testimonial-riyaj.png": {
+    "w": 882,
+    "h": 644,
+    "v": [
+      400,
+      800
+    ]
+  },
+  "images/testimonials/testimonial-saheli.png": {
+    "w": 866,
+    "h": 596,
+    "v": [
+      400,
+      800
+    ]
+  },
+  "images/testimonials/testimonial-saikat.png": {
+    "w": 1790,
+    "h": 912,
+    "v": [
+      400,
+      800
+    ]
+  }
+}

@@ -97,6 +97,31 @@ Access the admin panel via:
 
 ---
 
+## 🔎 Frontend build, prerendering & SEO
+
+`npm run build` (in `frontend/`) does three things:
+
+1. `vite build` — client bundle, with Tailwind compiled at build time (`tailwind.config.js`).
+2. `vite build --ssr src/entry-server.jsx` — a server bundle of the same React app.
+3. `node scripts/prerender.mjs` — renders `/`, `/booking`, `/lenses`, `/gallery` and a `404` page to
+   static HTML in `dist/`. Each page gets its own title, description, canonical URL, Open Graph tags and
+   JSON-LD (Optician, WebSite, WebPage, BreadcrumbList). It also writes `dist/sitemap.xml` and self-hosts the
+   subset icon font.
+
+Page titles and descriptions, the site URL and the business details live in **`frontend/src/seo.js`**.
+
+**Database snapshot:** during the build, the prerender step reads doctors, offers and URL-based gallery photos
+from `VITE_API_URL`. That way the HTML Google receives already contains them, and visitors still get live data
+on page load. Uploaded (base64) photos are loaded client-side only. If the API can't be reached, the build
+still succeeds without the snapshot. **Redeploy after changing doctor schedules** to refresh the HTML that
+search engines see (a Vercel Deploy Hook can automate this).
+
+**Images:** after adding or replacing anything in `public/images`, run `npm run images`. It regenerates the
+responsive WebP variants, `src/data/imageManifest.json`, the favicons and the social share image. Keep the
+originals: the gallery records in MongoDB point to them.
+
+---
+
 ## 🌱 Database Seeding
 
 On first startup, the backend auto-seeds MongoDB with:

@@ -6,7 +6,6 @@ import React, {
   useCallback,
   useRef,
 } from 'react';
-import { io } from 'socket.io-client';
 import { SPECIAL_OFFERS } from '../data/specialOffers.js';
 
 // ── Config ──────────────────────────────────────────────────────────────────
@@ -31,23 +30,30 @@ const apiFetch = async (path, options = {}) => {
 };
 
 // ── Provider ─────────────────────────────────────────────────────────────────
-export function AdminDataProvider({ children }) {
+export function AdminDataProvider({ children, initialData }) {
+  // Build-time snapshot of the database (see scripts/prerender.mjs). It lets the
+  // prerendered HTML contain real doctor schedules and gallery photos; the live API
+  // is still fetched on load and replaces it.
+  const snapDoctors = Array.isArray(initialData?.doctors) ? initialData.doctors : null;
+  const snapGallery = Array.isArray(initialData?.gallery) ? initialData.gallery : null;
+  const snapOffers = Array.isArray(initialData?.offers) ? initialData.offers : null;
+
   // ── Data state ─────────────────────────────────────────────────────────────
-  const [offers, setOffers] = useState(SPECIAL_OFFERS);   // fallback to static until API loads
-  const [doctors, setDoctors] = useState([]);              // purely database-driven, no initial static data
-  const [doctorsLoading, setDoctorsLoading] = useState(true);
-  const [doctorsLoaded, setDoctorsLoaded] = useState(false);
+  const [offers, setOffers] = useState(snapOffers || SPECIAL_OFFERS); // fallback to static until API loads
+  const [doctors, setDoctors] = useState(snapDoctors || []);   // database-driven (snapshot or live)
+  const [doctorsLoading, setDoctorsLoading] = useState(!snapDoctors);
+  const [doctorsLoaded, setDoctorsLoaded] = useState(!!snapDoctors);
   const [doctorsError, setDoctorsError] = useState(null);
-  const [gallery, setGallery] = useState([]);              // purely database-driven, no initial static images
-  const [galleryLoading, setGalleryLoading] = useState(true);
-  const [galleryLoaded, setGalleryLoaded] = useState(false);
+  const [gallery, setGallery] = useState(snapGallery || []);   // database-driven (snapshot or live)
+  const [galleryLoading, setGalleryLoading] = useState(!snapGallery);
+  const [galleryLoaded, setGalleryLoaded] = useState(!!snapGallery);
   const [galleryError, setGalleryError] = useState(null);
   const [apiReady, setApiReady] = useState(false);         // true once at least one fetch succeeds
 
   // ── Admin modal & auth state ───────────────────────────────────────────────
   const [isAdminOpen, setIsAdminOpen] = useState(false);
   const [isAuthenticated, setIsAuthenticated] = useState(
-    () => sessionStorage.getItem(AUTH_SESSION_KEY) === 'true'
+    () => typeof window !== 'undefined' && sessionStorage.getItem(AUTH_SESSION_KEY) === 'true'
   );
 
   // ── Socket.IO ref ─────────────────────────────────────────────────────────
@@ -101,7 +107,7 @@ export function AdminDataProvider({ children }) {
 
   // ── Load initial data from API 
   useEffect(() => {
-    const loadData = async () => {
+    const loadOffers = async () => {
       try {
         const offersRes = await apiFetch('/api/offers').catch(() => ({ success: false }));
         if (offersRes.success && offersRes.data) setOffers(offersRes.data);
@@ -109,9 +115,9 @@ export function AdminDataProvider({ children }) {
       } catch (err) {
         console.warn('⚠️ Backend not reachable — using static data as fallback.', err.message);
       }
-      // Pure database fetch for doctors and gallery (no local fallback data/images)
-      await Promise.all([fetchDoctors(), fetchGallery()]);
     };
+    // All three requests in parallel; doctors and gallery are purely database-driven.
+    const loadData = () => Promise.all([loadOffers(), fetchDoctors(), fetchGallery()]);
     loadData();
   }, [fetchDoctors, fetchGallery]);
 
@@ -149,13 +155,22 @@ export function AdminDataProvider({ children }) {
       return () => clearInterval(interval);
     }
 
-    // Standard persistent server (Render, Railway, VPS, Localhost)
-    const socket = io(API_URL, {
-      transports: ['polling', 'websocket'],
-      reconnectionAttempts: 5,
-      timeout: 10000,
-    });
-    socketRef.current = socket;
+    // Standard persistent server (Render, Railway, VPS, Localhost).
+    // socket.io-client is loaded on demand so it stays out of the critical JS bundle.
+    let socket = null;
+    let cancelled = false;
+    import('socket.io-client').then(({ io }) => {
+      if (cancelled) return;
+      socket = io(API_URL, {
+        transports: ['polling', 'websocket'],
+        reconnectionAttempts: 5,
+        timeout: 10000,
+      });
+      socketRef.current = socket;
+      attachSocketHandlers(socket);
+    }).catch((err) => console.warn('⚠️ Real-time module failed to load:', err.message));
+
+    function attachSocketHandlers(socket) {
 
     socket.on('connect_error', (err) => {
       console.warn('⚠️ Real-time socket connection warning:', err.message);
@@ -210,9 +225,11 @@ export function AdminDataProvider({ children }) {
     socket.on('disconnect', () => {
       console.log('📡 Socket.IO disconnected');
     });
+    }
 
     return () => {
-      socket.disconnect();
+      cancelled = true;
+      if (socket) socket.disconnect();
     };
   }, []);
 

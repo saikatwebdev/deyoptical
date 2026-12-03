@@ -1,5 +1,8 @@
 import React, { memo } from 'react';
 import { useAdminData } from '../context/AdminDataContext.jsx';
+import Link from './Link.jsx';
+import { NAV_HREF } from '../seo.js';
+import { responsiveImage } from '../utils/images.js';
 
 const QUICK_LINKS = [
   { label: 'Home', target: 'home' },
@@ -42,23 +45,21 @@ function FooterComponent({ scrollTo, navigate }) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
           {/* Brand */}
           <div>
-            <button onClick={() => handleLinkClick('home')} className="flex items-center gap-3 mb-5 group focus:outline-none cursor-pointer text-left">
+            <Link to="/" onNavigate={() => handleLinkClick('home')} aria-label="Dey Optical home" className="flex items-center gap-3 mb-5 group focus:outline-none cursor-pointer text-left">
               <div className="bg-white rounded-2xl p-2 sm:p-2.5 shadow-md border border-white/20 inline-flex items-center group-hover:shadow-lg transition-all duration-200 group-hover:scale-105">
                 <img
-                  src="images/other/newlogo.png"
-                  alt="Dey Optical"
+                  {...responsiveImage('images/other/newlogo.png', '44px')}
+                  alt="Dey Optical logo"
                   className="h-9 sm:h-11 w-auto object-contain"
                   loading="lazy"
                   decoding="async"
-                  width="140"
-                  height="44"
                 />
               </div>
               <div>
                 <div className="text-[12px] font-bold uppercase tracking-wider text-[#FFFF00]">Beliatore Chamber</div>
                 <div className="text-[11px] text-white/60">Bankura, West Bengal</div>
               </div>
-            </button>
+            </Link>
             <p className="text-[14px] text-white/60 leading-relaxed mb-5">
               Beliatore's premier optometric centre combining clinical precision with boutique eyewear. Chamber consultations by Dr. Soumen Dandapath &amp; Optom. Apurbo Kumar Patra.
             </p>
@@ -78,17 +79,18 @@ function FooterComponent({ scrollTo, navigate }) {
 
           {/* Quick Links */}
           <div>
-            <h4 className="text-[14px] font-bold text-white tracking-widest uppercase mb-5">Quick Links</h4>
+            <h2 className="text-[14px] font-bold text-white tracking-widest uppercase mb-5">Quick Links</h2>
             <ul className="space-y-3">
               {QUICK_LINKS.map((link) => (
                 <li key={link.target}>
-                  <button
-                    onClick={() => handleLinkClick(link.target)}
+                  <Link
+                    to={NAV_HREF[link.target]}
+                    onNavigate={() => handleLinkClick(link.target)}
                     className="text-[14px] text-white/60 hover:text-[#FFFF00] transition-colors duration-200 flex items-center gap-2 group cursor-pointer"
                   >
                     <span className="w-1.5 h-1.5 rounded-full bg-[#FFFF00]/40 group-hover:bg-[#FFFF00] transition-colors duration-200" />
                     {link.label}
-                  </button>
+                  </Link>
                 </li>
               ))}
             </ul>
@@ -96,8 +98,8 @@ function FooterComponent({ scrollTo, navigate }) {
 
           {/* Contact */}
           <div>
-            <h4 className="text-[14px] font-bold text-white tracking-widest uppercase mb-5">Contact &amp; Hours</h4>
-            <div className="space-y-4">
+            <h2 className="text-[14px] font-bold text-white tracking-widest uppercase mb-5">Contact &amp; Hours</h2>
+            <address className="space-y-4 not-italic">
               <div className="flex items-start gap-3">
                 <span className="material-symbols-outlined text-[#FFFF00] text-[20px] mt-0.5" style={{ fontVariationSettings: "'FILL' 1" }}>location_on</span>
                 <div>
@@ -124,7 +126,7 @@ function FooterComponent({ scrollTo, navigate }) {
                   </a>
                 </div>
               </div>
-            </div>
+            </address>
           </div>
         </div>
       </div>
@@ -133,7 +135,7 @@ function FooterComponent({ scrollTo, navigate }) {
       <div className="border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-[13px]">
           <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-white/50 text-center sm:text-left">
-            <span>© {year} Dey Optical. All rights reserved.</span>
+            <span suppressHydrationWarning>© {year} Dey Optical. All rights reserved.</span>
             <span className="hidden sm:inline text-white/20">•</span>
             <span>
               Designed &amp; Developed by{' '}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, memo } from 'react';
 import { useAdminData } from '../context/AdminDataContext.jsx';
 import { generateDoctorWhatsAppMsg } from '../data/doctorsData.js';
+import { responsiveImage } from '../utils/images.js';
 
 const CONTACT_PHONES = [
   { display: '7551808245', dial: '+917551808245', wa: '917551808245' },
@@ -59,7 +60,14 @@ function DoctorSkeletonGrid() {
  */
 const DoctorCard = memo(function DoctorCard({ doc, idx, onBook }) {
   const [imgLoaded, setImgLoaded] = useState(false);
+  const imgRef = React.useRef(null);
   const isPriority = idx === 0;
+
+  // Prerendered <img> may finish loading before hydration attaches onLoad.
+  useEffect(() => {
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth > 0) setImgLoaded(true);
+  }, []);
   const isFull = doc.availabilityStatus === 'full';
 
   // Availability styling
@@ -105,16 +113,15 @@ const DoctorCard = memo(function DoctorCard({ doc, idx, onBook }) {
               </div>
             )}
             <img
-              src={doc.photo}
-              alt={doc.name}
+              ref={imgRef}
+              {...responsiveImage(doc.photo, '96px')}
+              alt={`${doc.name}${doc.title ? `, ${doc.title}` : ''}`}
               className={`w-full h-full object-cover object-top transition-all duration-500 group-hover:scale-105 ${
-                imgLoaded ? 'opacity-100' : 'opacity-0'
+                imgLoaded || isPriority ? 'opacity-100' : 'opacity-0'
               }`}
               loading={isPriority ? 'eager' : 'lazy'}
-              fetchPriority={isPriority ? 'high' : 'low'}
+              fetchpriority={isPriority ? 'high' : 'low'}
               decoding="async"
-              width="100"
-              height="100"
               onLoad={() => setImgLoaded(true)}
             />
           </div>
@@ -359,22 +366,20 @@ function DoctorPosterSectionComponent({ isEmbedded = false }) {
             <div className="flex items-center gap-3">
               <div className="bg-white rounded-xl p-1.5 shadow-xs border border-outline-variant/30 flex items-center justify-center flex-shrink-0">
                 <img
-                  src="images/other/newlogo.png"
-                  alt="Dey Optical"
+                  {...responsiveImage('images/other/newlogo.png', '36px')}
+                  alt="Dey Optical logo"
                   className="h-8 sm:h-9 w-auto object-contain"
                   loading="lazy"
                   decoding="async"
-                  width="110"
-                  height="36"
                 />
               </div>
               <div className="text-left">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-primary block">
                   Official Chamber Desk
                 </span>
-                <h4 className="text-sm sm:text-base font-bold text-on-surface leading-tight">
+                <h3 className="text-sm sm:text-base font-bold text-on-surface leading-tight">
                   Dey Optical, Beliatore
-                </h4>
+                </h3>
                 <p className="text-[11px] sm:text-xs text-secondary">
                   Super Market Stall No-15, Beliatore
                 </p>

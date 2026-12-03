@@ -1,4 +1,21 @@
-import { animate, stagger } from 'animejs';
+// anime.js (~70 KB) is loaded on demand so it stays out of the critical bundle;
+// every caller is fire-and-forget, so the animation simply starts once it arrives.
+let animeModule = null;
+const loadAnime = () => (animeModule ||= import('animejs'));
+const animate = (targets, params) => {
+  loadAnime().then((m) => {
+    const p = { ...params };
+    if (p.delay && p.delay.__stagger) p.delay = m.stagger(...p.delay.__stagger);
+    return m.animate(targets, p);
+  }).catch(() => {
+    // If the chunk fails to load, show the end state instead of leaving content hidden.
+    const list = targets instanceof Element ? [targets] : Array.from(targets || []);
+    list.forEach((t) => { t.style.opacity = '1'; t.style.transform = 'none'; });
+  });
+  return null;
+};
+// stagger() is evaluated inside animate() params; defer it the same way.
+const stagger = (value, opts) => ({ __stagger: [value, opts] });
 
 /**
  * Cached motion preference detection with reactive listener

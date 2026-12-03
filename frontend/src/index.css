@@ -1,4 +1,6 @@
 /* Dey Optical Stylesheet */
+@tailwind base;
+@tailwind components;
 
 /* Disable browser default tap-highlight and black outline border on mobile click/tap */
 *,
@@ -46,6 +48,22 @@ header button:active {
   display: inline-block;
   vertical-align: middle;
   line-height: 1;
+  /* Reserve an exact 1em square so the ligature text (e.g. "calendar_month")
+     can never widen the layout before the icon font arrives (prevents CLS). */
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0; /* overflow:hidden would otherwise let flex rows squash the glyph */
+  overflow: hidden;
+  white-space: nowrap;
+  font-family: 'Material Symbols Outlined';
+  font-size: 24px;
+  font-weight: normal;
+  font-style: normal;
+  letter-spacing: normal;
+  text-transform: none;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-smoothing: antialiased;
 }
 
 .material-symbols-outlined.fill-icon {
@@ -497,3 +515,43 @@ header button:active {
 .offers-fab {
   animation: offersBlink 1.4s ease-in-out infinite;
 }
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   First-paint entrance animations (CSS, no JavaScript dependency)
+   Same motion as the anime.js versions (24px lift, outCubic), but they start with
+   the first frame of the server-rendered HTML so the Largest Contentful Paint is
+   not held back until the JS bundle has downloaded and hydrated.
+───────────────────────────────────────────────────────────────────────────── */
+/* Starts at 0.01 rather than 0: visually identical, but Chrome only counts an element
+   for LCP if its first paint is non-transparent. */
+@keyframes deyFadeUp {
+  from { opacity: 0.01; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.hero-enter {
+  animation: deyFadeUp 0.75s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+.hero-enter-2 { animation-duration: 0.7s; animation-delay: 0.2s; }
+.hero-enter-3 { animation-duration: 0.7s; animation-delay: 0.38s; }
+
+/* Above-the-fold [data-animate] blocks are marked by the inline boot script in
+   index.html and animate immediately; the rest keep the scroll-reveal engine. */
+[data-boot-reveal] {
+  animation: deyFadeUp 0.7s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+/* Gallery cards: initial staggered entrance (delay set inline per card). */
+.gallery-card-enter {
+  animation: deyFadeUp 0.38s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-enter,
+  [data-boot-reveal],
+  .gallery-card-enter {
+    animation: none;
+  }
+}
+
+@tailwind utilities;

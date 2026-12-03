@@ -1,4 +1,6 @@
 import React, { memo } from 'react';
+import Link from './Link.jsx';
+import { NAV_HREF } from '../seo.js';
 
 function MobileBottomNavComponent({ currentPage, navigate }) {
   const items = [
@@ -41,9 +43,10 @@ function MobileBottomNavComponent({ currentPage, navigate }) {
         {items.map((item) => {
           const isActive = currentPage === item.id;
           return (
-            <button
+            <Link
               key={item.id}
-              onClick={() => handleItemClick(item.id)}
+              to={NAV_HREF[item.id]}
+              onNavigate={() => handleItemClick(item.id)}
               className="relative flex flex-col items-center justify-center gap-1 transition-all duration-200 active:scale-95 cursor-pointer select-none py-1.5 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 ring-0 border-0 border-none shadow-none"
               style={{
                 WebkitTapHighlightColor: 'transparent',
@@ -85,7 +88,7 @@ function MobileBottomNavComponent({ currentPage, navigate }) {
               {isActive && (
                 <span className="absolute top-1 w-1.5 h-1.5 rounded-full bg-white shadow-xs" />
               )}
-            </button>
+            </Link>
           );
         })}
       </div>

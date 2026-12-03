@@ -1,0 +1,5 @@
+# Dey Optical — https://www.deyoptical.in
+User-agent: *
+Allow: /
+
+Sitemap: https://www.deyoptical.in/sitemap.xml

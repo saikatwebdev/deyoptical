@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef, memo } from 'react';
-import { animateHeroHeadline, animateFadeUp, animateStagger, prefersReducedMotion } from '../utils/animations.js';
+import { animateStagger, prefersReducedMotion } from '../utils/animations.js';
+import { responsiveImage } from '../utils/images.js';
+import Link from './Link.jsx';
 
 const CAROUSEL_IMAGES = [
   { src: 'images/carousel/hero-carousel-1.png', label: 'Precision Diagnostic Suite' },
@@ -76,10 +78,12 @@ const TypewriterHeadline = memo(function TypewriterHeadline() {
  */
 const StatsStrip = memo(function StatsStrip() {
   const containerRef = useRef(null);
+  // Start with the final values so server-rendered HTML (and crawlers) see the real
+  // figures; the count-up resets to 0 only once the strip scrolls into view.
   const [counts, setCounts] = useState({
-    exp: 0,
-    eyes: 0,
-    accuracy: 0,
+    exp: 32,
+    eyes: 10000,
+    accuracy: 100,
   });
 
   useEffect(() => {
@@ -155,7 +159,7 @@ const StatsStrip = memo(function StatsStrip() {
     },
     {
       icon: 'favorite',
-      displayValue: `${counts.eyes.toLocaleString()}+`,
+      displayValue: `${counts.eyes.toLocaleString('en-IN')}+`,
       label: 'Happy Eyes',
     },
     {
@@ -202,9 +206,9 @@ const StatsStrip = memo(function StatsStrip() {
 
 function HeroSectionComponent({ scrollTo, navigate }) {
   const [currentSlide, setCurrentSlide] = useState(0);
-  const headlineRef = useRef(null);
-  const subtitleRef = useRef(null);
-  const ctaRef = useRef(null);
+  // Only the first slide is in the initial HTML; the rest are added after the page
+  // has loaded so they never compete with the LCP image for bandwidth.
+  const [showAllSlides, setShowAllSlides] = useState(false);
 
   const handleBookingClick = () => {
     if (typeof navigate === 'function') navigate('booking');
@@ -217,38 +221,44 @@ function HeroSectionComponent({ scrollTo, navigate }) {
   };
 
   useEffect(() => {
-    animateHeroHeadline(headlineRef.current);
-    animateFadeUp(subtitleRef.current, { delay: 200, duration: 700 });
-    animateFadeUp(ctaRef.current, { delay: 380, duration: 700 });
+    let idleId;
+    const reveal = () => {
+      idleId = (window.requestIdleCallback || ((cb) => setTimeout(cb, 200)))(() => setShowAllSlides(true));
+    };
+    if (document.readyState === 'complete') reveal();
+    else window.addEventListener('load', reveal, { once: true });
+    return () => {
+      window.removeEventListener('load', reveal);
+      if (idleId && window.cancelIdleCallback) window.cancelIdleCallback(idleId);
+    };
   }, []);
 
   useEffect(() => {
+    if (!showAllSlides) return undefined;
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % CAROUSEL_IMAGES.length);
     }, 4500);
     return () => clearInterval(timer);
-  }, []);
+  }, [showAllSlides]);
 
   return (
     <>
       {/* ── HERO ── */}
       <div className="relative min-h-screen flex items-center overflow-hidden">
         {/* Carousel background */}
-        {CAROUSEL_IMAGES.map((img, idx) => (
+        {CAROUSEL_IMAGES.map((img, idx) => (idx === 0 || showAllSlides) && (
           <div
             key={img.src}
             className="absolute inset-0 transition-opacity duration-1000"
             style={{ opacity: idx === currentSlide ? 1 : 0 }}
           >
             <img
-              src={img.src}
-              alt={img.label}
+              {...responsiveImage(img.src, '100vw')}
+              alt={idx === 0 ? `${img.label} at Dey Optical, Beliatore` : img.label}
               className="w-full h-full object-cover"
               loading={idx === 0 ? 'eager' : 'lazy'}
               fetchpriority={idx === 0 ? 'high' : 'low'}
-              decoding="async"
-              width="1920"
-              height="1080"
+              decoding={idx === 0 ? 'sync' : 'async'}
             />
           </div>
         ))}
@@ -260,15 +270,15 @@ function HeroSectionComponent({ scrollTo, navigate }) {
         {/* Hero content */}
         <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 pt-36">
           <div className="max-w-2xl">
-            <div
-              ref={headlineRef}
-              className="opacity-0"
-            >
+            {/* Entrance motion is pure CSS (index.css .hero-enter*) so the hero text
+                paints with the first frame instead of waiting for JavaScript. */}
+            <div className="hero-enter">
               <span className="inline-flex items-center gap-2 bg-[#CC0000] backdrop-blur-sm text-white text-[12px] font-bold tracking-widest uppercase px-4 py-1.5 rounded-full mb-6 border border-[#FFFF00]/40 shadow-md">
                 <span className="material-symbols-outlined text-[#FFFF00] text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
                 Bankura's Trusted Optometric Clinic
               </span>
               <h1 className="text-[40px] sm:text-[54px] md:text-[64px] lg:text-[72px] font-bold leading-[1.08] tracking-tight text-white mb-4">
+                <span className="sr-only">Dey Optical, Beliatore: eye clinic and optical shop in Bankura. </span>
                 Try It.
                 <br />
                 <TypewriterHeadline />
@@ -276,27 +286,28 @@ function HeroSectionComponent({ scrollTo, navigate }) {
             </div>
 
             <p
-              ref={subtitleRef}
-              className="opacity-0 text-[18px] md:text-[20px] text-white/80 font-normal leading-relaxed mb-8 max-w-lg"
+              className="hero-enter hero-enter-2 text-[18px] md:text-[20px] text-white/80 font-normal leading-relaxed mb-8 max-w-lg"
             >
               Premium eyecare, boutique eyewear, and precision lens fabrication in Beliatore. Chamber consultations by Senior Eye Specialists &amp; Phaco Surgeons.
             </p>
 
-            <div ref={ctaRef} className="opacity-0 flex flex-wrap gap-4">
-              <button
-                onClick={handleBookingClick}
+            <div className="hero-enter hero-enter-3 flex flex-wrap gap-4">
+              <Link
+                to="/booking"
+                onNavigate={handleBookingClick}
                 className="px-8 py-4 bg-[#CC0000] text-white rounded-2xl text-[16px] font-bold shadow-xl hover:bg-[#DC143C] hover:shadow-2xl active:scale-95 transition-all duration-200 flex items-center gap-2 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>calendar_month</span>
                 Book Appointment
-              </button>
-              <button
-                onClick={handleGalleryClick}
+              </Link>
+              <Link
+                to="/gallery"
+                onNavigate={handleGalleryClick}
                 className="px-8 py-4 bg-white/15 backdrop-blur-sm text-white border border-white/30 hover:border-[#FFFF00]/60 hover:bg-[#FFFF00]/15 rounded-2xl text-[16px] font-bold active:scale-95 transition-all duration-200 flex items-center gap-2 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[20px]">photo_library</span>
                 View Gallery
-              </button>
+              </Link>
             </div>
           </div>
         </div>
@@ -306,7 +317,7 @@ function HeroSectionComponent({ scrollTo, navigate }) {
           {CAROUSEL_IMAGES.map((_, idx) => (
             <button
               key={idx}
-              onClick={() => setCurrentSlide(idx)}
+              onClick={() => { setShowAllSlides(true); setCurrentSlide(idx); }}
               className={`transition-all duration-300 rounded-full ${idx === currentSlide
                 ? 'w-8 h-2.5 bg-[#FFFF00] shadow-sm'
                 : 'w-2.5 h-2.5 bg-white/50 hover:bg-white/80'
@@ -378,13 +389,11 @@ function HeroSectionComponent({ scrollTo, navigate }) {
             <div data-animate="fade-up" className="relative mt-4 lg:mt-0">
               <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl sm:shadow-2xl border border-outline-variant/30">
                 <img
-                  src="images/about/about-clinic.png"
-                  alt="Dey Optical Beliatore Clinic"
+                  {...responsiveImage('images/about/about-clinic.png', '(min-width: 1280px) 600px, (min-width: 1024px) 50vw, 100vw')}
+                  alt="Inside the Dey Optical eye clinic in Beliatore, Bankura"
                   className="w-full h-80 sm:h-96 md:h-[420px] object-cover object-[center_35%]"
                   loading="lazy"
                   decoding="async"
-                  width="640"
-                  height="420"
                 />
                 {/* Overlay gradient at bottom for text contrast */}
                 <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />

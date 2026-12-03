@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, memo } from 'react';
 import { useAdminData } from '../context/AdminDataContext.jsx';
-import { animateModalIn, animateStagger } from '../utils/animations.js';
+import { animateModalIn } from '../utils/animations.js';
+import { responsiveImage } from '../utils/images.js';
 
 const GALLERY_TAGS = ['All', 'Store', 'Eyewear'];
 
@@ -9,12 +10,21 @@ const GALLERY_TAGS = ['All', 'Store', 'Eyewear'];
  */
 const GalleryCard = memo(function GalleryCard({ item, idx, onOpen }) {
   const [imgLoaded, setImgLoaded] = useState(false);
+  const imgRef = useRef(null);
   // Prioritize top 4 photos for immediate above-the-fold visibility
   const isPriority = idx < 4;
 
+  // With server-rendered HTML the image can finish loading before React attaches
+  // onLoad, so also check the element's state once mounted.
+  useEffect(() => {
+    const el = imgRef.current;
+    if (el && el.complete && el.naturalWidth > 0) setImgLoaded(true);
+  }, []);
+
   return (
     <div
-      className="gallery-card opacity-0 group relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden bg-surface-container-high cursor-pointer shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 select-none"
+      style={{ animationDelay: `${Math.min(idx, 12) * 45}ms` }}
+      className="gallery-card gallery-card-enter group relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden bg-surface-container-high cursor-pointer shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 select-none"
       onClick={() => onOpen(idx)}
       role="button"
       tabIndex={0}
@@ -37,16 +47,15 @@ const GalleryCard = memo(function GalleryCard({ item, idx, onOpen }) {
 
       {/* Image with uniform dimensions and gentle hover scale */}
       <img
-        src={item.img}
-        alt={item.title}
+        ref={imgRef}
+        {...responsiveImage(item.img, '(min-width: 1280px) 300px, (min-width: 768px) 25vw, 50vw')}
+        alt={item.sub ? `${item.title} – ${item.sub}` : item.title}
         className={`w-full h-full object-cover transition-all duration-500 ease-out group-hover:scale-105 ${
-          imgLoaded ? 'opacity-100' : 'opacity-0'
+          imgLoaded || isPriority ? 'opacity-100' : 'opacity-0'
         }`}
         loading={isPriority ? 'eager' : 'lazy'}
-        fetchPriority={isPriority ? 'high' : 'low'}
+        fetchpriority={isPriority ? 'high' : 'low'}
         decoding="async"
-        width="600"
-        height="450"
         onLoad={() => setImgLoaded(true)}
       />
 
@@ -61,9 +70,9 @@ const GalleryCard = memo(function GalleryCard({ item, idx, onOpen }) {
           <span className="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#FFFF00] mb-0.5">
             {item.cat}
           </span>
-          <h3 className="text-white text-xs sm:text-sm font-semibold leading-tight line-clamp-1 drop-shadow-xs">
+          <h2 className="text-white text-xs sm:text-sm font-semibold leading-tight line-clamp-1 drop-shadow-xs">
             {item.title}
-          </h3>
+          </h2>
         </div>
       </div>
     </div>
@@ -130,15 +139,8 @@ function GallerySectionComponent() {
     ? rawGallery
     : rawGallery.filter((item) => item.cat === selectedTag);
 
-  // Stagger animation on initial mount and when tag changes or items finish loading
-  useEffect(() => {
-    if (!isLoading && gridRef.current && filteredItems.length > 0) {
-      const cards = gridRef.current.querySelectorAll('.gallery-card');
-      if (cards.length > 0) {
-        animateStagger(cards, { duration: 380, delay: 45 });
-      }
-    }
-  }, [selectedTag, filteredItems.length, isLoading]);
+  // Card entrance is a CSS stagger (.gallery-card-enter) so photos paint with the
+  // server-rendered HTML instead of waiting for JavaScript.
 
   // Lightbox open/close modal zoom animation & body scroll lock
   useEffect(() => {
@@ -315,7 +317,7 @@ function GallerySectionComponent() {
             {/* Main Full Photo View */}
             <div className="relative w-full rounded-xl sm:rounded-2xl overflow-hidden shadow-2xl bg-black border border-white/10 flex items-center justify-center">
               <img
-                src={currentItem.img}
+                src={responsiveImage(currentItem.img).src}
                 alt={currentItem.title}
                 className="w-full max-h-[68vh] sm:max-h-[72vh] object-contain"
               />
@@ -377,8 +379,8 @@ function GallerySectionComponent() {
                   aria-label={`Jump to photo ${idx + 1}`}
                 >
                   <img
-                    src={item.img}
-                    alt={item.title}
+                    {...responsiveImage(item.img, '56px')}
+                    alt=""
                     className="w-full h-full object-cover"
                     loading="lazy"
                     decoding="async"

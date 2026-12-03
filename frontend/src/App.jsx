@@ -1,39 +1,87 @@
-import React, { useState, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react';
 import NavBar from './components/NavBar.jsx';
 import HeroSection from './components/HeroSection.jsx';
 import DoctorPosterSection from './components/DoctorPosterSection.jsx';
 import TestimonialsSection from './components/TestimonialsSection.jsx';
 import Footer from './components/Footer.jsx';
 import OffersFloatingButton from './components/OffersFloatingButton.jsx';
-import AdminPanelModal from './components/AdminPanelModal.jsx';
 import MobileBottomNav from './components/MobileBottomNav.jsx';
+import Link from './components/Link.jsx';
 
 import BookingPage from './pages/BookingPage.jsx';
 import GalleryPage from './pages/GalleryPage.jsx';
 import LensPage from './pages/LensPage.jsx';
 
-import { AdminDataProvider } from './context/AdminDataContext.jsx';
+import { AdminDataProvider, useAdminData } from './context/AdminDataContext.jsx';
 import { initScrollAnimations } from './utils/animations.js';
+import {
+  NOT_FOUND,
+  pageForPath,
+  routeForPage,
+  canonicalUrl,
+} from './seo.js';
 
-/**
- * Resolves current route from pathname or hash:
- * - /booking or #booking -> 'booking'
- * - /gallery or #gallery -> 'gallery'
- * - /lenses or /eyewear or #lenses -> 'lenses'
- * - / or #home -> 'home'
- */
-const resolveInitialPage = () => {
-  const path = (window.location.pathname || '').toLowerCase().replace(/\/+$/, '');
-  const hash = (window.location.hash || '').toLowerCase().replace(/^#\/?/, '');
+// The admin panel is only needed by the shop owner — keep it out of the visitor bundle.
+const AdminPanelModal = lazy(() => import('./components/AdminPanelModal.jsx'));
 
-  if (path === '/booking' || hash === 'booking') return 'booking';
-  if (path === '/gallery' || hash === 'gallery') return 'gallery';
-  if (path === '/lenses' || path === '/eyewear' || hash === 'lenses' || hash === 'eyewear') return 'lenses';
-  return 'home';
+const LEGACY_HASH_PAGES = { booking: 'booking', gallery: 'gallery', lenses: 'lenses', eyewear: 'lenses' };
+
+/** Current page from the URL path (the hash is handled separately after hydration). */
+const pageFromLocation = () =>
+  typeof window === 'undefined' ? 'home' : pageForPath(window.location.pathname);
+
+/** Keep <title>, description, canonical and social tags in step with client-side navigation. */
+const syncHeadForPage = (page) => {
+  const route = routeForPage(page);
+  const title = route ? route.title : NOT_FOUND.title;
+  const description = route ? route.description : NOT_FOUND.description;
+  document.title = title;
+  const setAttr = (selector, attr, value) => {
+    const el = document.head.querySelector(selector);
+    if (el) el.setAttribute(attr, value);
+  };
+  setAttr('meta[name="description"]', 'content', description);
+  setAttr('meta[property="og:title"]', 'content', title);
+  setAttr('meta[property="og:description"]', 'content', description);
+  setAttr('meta[name="twitter:title"]', 'content', title);
+  setAttr('meta[name="twitter:description"]', 'content', description);
+  if (route) {
+    setAttr('link[rel="canonical"]', 'href', canonicalUrl(route.path));
+    setAttr('meta[property="og:url"]', 'content', canonicalUrl(route.path));
+  }
 };
 
-function MainApp() {
-  const [currentPage, setCurrentPage] = useState(resolveInitialPage);
+function NotFoundPage({ navigate }) {
+  return (
+    <div className="min-h-[70vh] bg-background pt-28 sm:pt-32 pb-16 flex items-center">
+      <div className="max-w-xl mx-auto px-4 text-center">
+        <span className="material-symbols-outlined text-[48px] text-[#CC0000] mb-3">visibility_off</span>
+        <h1 className="text-2xl sm:text-3xl font-bold text-on-surface tracking-tight mb-2">Page not found</h1>
+        <p className="text-sm sm:text-base text-secondary mb-6">
+          The page you were looking for doesn&apos;t exist or has moved. These pages may help:
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link to="/" onNavigate={() => navigate('home')} className="px-5 py-2.5 rounded-xl bg-[#CC0000] text-white font-bold text-sm hover:bg-[#DC143C] transition-colors">
+            Home
+          </Link>
+          <Link to="/booking" onNavigate={() => navigate('booking')} className="px-5 py-2.5 rounded-xl bg-surface-container-high text-on-surface font-bold text-sm hover:bg-surface-container-highest transition-colors">
+            Book Appointment
+          </Link>
+          <Link to="/lenses" onNavigate={() => navigate('lenses')} className="px-5 py-2.5 rounded-xl bg-surface-container-high text-on-surface font-bold text-sm hover:bg-surface-container-highest transition-colors">
+            Lenses &amp; Eyewear
+          </Link>
+          <Link to="/gallery" onNavigate={() => navigate('gallery')} className="px-5 py-2.5 rounded-xl bg-surface-container-high text-on-surface font-bold text-sm hover:bg-surface-container-highest transition-colors">
+            Gallery
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function MainApp({ initialPage }) {
+  const [currentPage, setCurrentPage] = useState(() => initialPage || pageFromLocation());
+  const { isAdminOpen } = useAdminData();
 
   const homeRef = useRef(null);
   const doctorsRef = useRef(null);
@@ -56,13 +104,7 @@ function MainApp() {
   const navigate = useCallback((page, section) => {
     setCurrentPage(page);
 
-    const pathMap = {
-      home: '/',
-      booking: '/booking',
-      gallery: '/gallery',
-      lenses: '/lenses',
-    };
-    const targetPath = pathMap[page] || '/';
+    const targetPath = routeForPage(page)?.path || '/';
 
     if (window.location.pathname !== targetPath) {
       window.history.pushState(null, '', targetPath);
@@ -81,11 +123,35 @@ function MainApp() {
     }
   }, [scrollTo]);
 
+  // Legacy hash links (/#booking, /#gallery, /#lenses) → move to the clean, indexable URL.
+  useEffect(() => {
+    const hash = (window.location.hash || '').toLowerCase().replace(/^#\/?/, '');
+    const legacyPage = LEGACY_HASH_PAGES[hash];
+    if (legacyPage && pageFromLocation() === 'home') {
+      const route = routeForPage(legacyPage);
+      window.history.replaceState(null, '', route.path);
+      setCurrentPage(legacyPage);
+    }
+  }, []);
+
+  // Keep document head in sync after client-side navigation
+  useEffect(() => {
+    syncHeadForPage(currentPage);
+  }, [currentPage]);
+
   // Listen for browser Back/Forward navigation
   useEffect(() => {
     const handleUrlChange = () => {
       if (window.location.hash.toLowerCase() === '#admin') return;
-      setCurrentPage(resolveInitialPage());
+      const hash = (window.location.hash || '').toLowerCase().replace(/^#\/?/, '');
+      const fromPath = pageFromLocation();
+      if (fromPath === 'home' && LEGACY_HASH_PAGES[hash]) {
+        const legacyPage = LEGACY_HASH_PAGES[hash];
+        window.history.replaceState(null, '', routeForPage(legacyPage).path);
+        setCurrentPage(legacyPage);
+        return;
+      }
+      setCurrentPage(fromPath);
     };
     window.addEventListener('popstate', handleUrlChange);
     window.addEventListener('hashchange', handleUrlChange);
@@ -137,6 +203,10 @@ function MainApp() {
         {currentPage === 'lenses' && (
           <LensPage navigate={navigate} />
         )}
+
+        {currentPage === NOT_FOUND.page && (
+          <NotFoundPage navigate={navigate} />
+        )}
       </main>
 
       {/* Footer */}
@@ -162,16 +232,25 @@ function MainApp() {
       {/* Offers Floating Button */}
       <OffersFloatingButton />
 
-      {/* Admin Panel Modal */}
-      <AdminPanelModal />
+      {/* Admin Panel Modal (loaded on demand) */}
+      {isAdminOpen && (
+        <Suspense fallback={null}>
+          <AdminPanelModal />
+        </Suspense>
+      )}
     </div>
   );
 }
 
-export default function App() {
+/**
+ * @param {object}  props
+ * @param {string}  [props.initialPage]  Page key to render (server-side prerender passes this).
+ * @param {object}  [props.initialData]  Build-time snapshot of doctors / gallery / offers.
+ */
+export default function App({ initialPage, initialData } = {}) {
   return (
-    <AdminDataProvider>
-      <MainApp />
+    <AdminDataProvider initialData={initialData}>
+      <MainApp initialPage={initialPage} />
     </AdminDataProvider>
   );
 }
