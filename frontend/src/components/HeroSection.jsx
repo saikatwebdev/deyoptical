@@ -233,18 +233,30 @@ function HeroSectionComponent({ scrollTo, navigate }) {
     };
   }, []);
 
+  // One timeout per slide (rather than a fixed interval) so a manual tap restarts the
+  // timer and the mobile progress bar stays in sync with the slide.
   useEffect(() => {
     if (!showAllSlides) return undefined;
-    const timer = setInterval(() => {
+    const timer = setTimeout(() => {
       setCurrentSlide((prev) => (prev + 1) % CAROUSEL_IMAGES.length);
     }, 4500);
-    return () => clearInterval(timer);
-  }, [showAllSlides]);
+    return () => clearTimeout(timer);
+  }, [showAllSlides, currentSlide]);
+
+  const goToSlide = (idx) => {
+    setShowAllSlides(true);
+    setCurrentSlide(idx);
+  };
+
+  const pad = (n) => String(n).padStart(2, '0');
 
   return (
     <>
-      {/* ── HERO ── */}
-      <div className="relative min-h-screen flex items-center overflow-hidden">
+      {/* ── HERO ──
+          Mobile (< md): full-height cinematic layout. Content sits on the lower part of
+          the photo, with stacked pill CTAs and a story-style slide indicator.
+          Desktop (md+): unchanged. */}
+      <div className="relative min-h-[100svh] md:min-h-screen flex items-end md:items-center overflow-hidden bg-black">
         {/* Carousel background */}
         {CAROUSEL_IMAGES.map((img, idx) => (idx === 0 || showAllSlides) && (
           <div
@@ -255,7 +267,7 @@ function HeroSectionComponent({ scrollTo, navigate }) {
             <img
               {...responsiveImage(img.src, '100vw')}
               alt={idx === 0 ? `${img.label} at Dey Optical, Beliatore` : img.label}
-              className="w-full h-full object-cover"
+              className={`w-full h-full object-cover ${idx === currentSlide ? 'hero-kenburns' : ''}`}
               loading={idx === 0 ? 'eager' : 'lazy'}
               fetchpriority={idx === 0 ? 'high' : 'low'}
               decoding={idx === 0 ? 'sync' : 'async'}
@@ -263,47 +275,104 @@ function HeroSectionComponent({ scrollTo, navigate }) {
           </div>
         ))}
 
-        {/* Dark overlay gradient */}
-        <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-black/20" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+        {/* Mobile overlay: dark at the bottom for text, soft at the top for the nav bar,
+            with a faint brand-red glow behind the content. */}
+        <div
+          aria-hidden="true"
+          className="md:hidden absolute inset-0"
+          style={{
+            backgroundImage:
+              'radial-gradient(120% 60% at 0% 100%, rgba(204,0,0,0.38) 0%, rgba(204,0,0,0) 60%),' +
+              'linear-gradient(to top, rgba(0,0,0,0.97) 0%, rgba(0,0,0,0.86) 34%, rgba(0,0,0,0.42) 62%, rgba(0,0,0,0.2) 80%, rgba(0,0,0,0.55) 100%)',
+          }}
+        />
+        {/* Desktop overlay */}
+        <div aria-hidden="true" className="hidden md:block absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-black/20" />
+        <div aria-hidden="true" className="hidden md:block absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
 
         {/* Hero content */}
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-32 pt-36">
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 min-h-[100svh] md:min-h-0 flex flex-col justify-between gap-8 short:gap-4 pt-[4.75rem] pb-[calc(12.75rem_+_env(safe-area-inset-bottom))] short:pb-[calc(12.25rem_+_env(safe-area-inset-bottom))] md:block md:py-32 md:pt-36">
+          {/* Mobile slide indicator (story style), just under the nav bar. The bottom
+              padding keeps the text and buttons clear of the floating Offers/WhatsApp buttons. */}
+          <div className="md:hidden hero-enter">
+            <div className="flex items-end justify-between gap-4 mb-2.5">
+              <span className="text-[12px] font-medium text-white/65 truncate">
+                {CAROUSEL_IMAGES[currentSlide].label}
+              </span>
+              <span className="text-[11px] font-semibold tabular-nums tracking-[0.15em] text-white/90 flex-shrink-0">
+                {pad(currentSlide + 1)}
+                <span className="text-white/40"> / {pad(CAROUSEL_IMAGES.length)}</span>
+              </span>
+            </div>
+            <div className="flex gap-1.5">
+              {CAROUSEL_IMAGES.map((img, idx) => (
+                <button
+                  key={img.src}
+                  type="button"
+                  onClick={() => goToSlide(idx)}
+                  aria-label={`Go to slide ${idx + 1}`}
+                  aria-current={idx === currentSlide ? 'true' : undefined}
+                  className="flex-1 py-2.5 -my-2.5 cursor-pointer"
+                >
+                  <span className="relative block h-[3px] rounded-full bg-white/20 overflow-hidden">
+                    {idx < currentSlide && <span className="absolute inset-0 rounded-full bg-white/80" />}
+                    {idx === currentSlide && (
+                      <span
+                        key={`fill-${currentSlide}`}
+                        className={`absolute inset-0 rounded-full bg-[#FFFF00] origin-left ${showAllSlides ? 'hero-progress-fill' : ''}`}
+                        style={showAllSlides ? undefined : { transform: 'scaleX(0.12)' }}
+                      />
+                    )}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </div>
+
           <div className="max-w-2xl">
             {/* Entrance motion is pure CSS (index.css .hero-enter*) so the hero text
                 paints with the first frame instead of waiting for JavaScript. */}
             <div className="hero-enter">
-              <span className="inline-flex items-center gap-2 bg-[#CC0000] backdrop-blur-sm text-white text-[12px] font-bold tracking-widest uppercase px-4 py-1.5 rounded-full mb-6 border border-[#FFFF00]/40 shadow-md">
+              <span className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md text-white/90 text-[10px] tracking-[0.12em] min-[380px]:text-[10.5px] min-[380px]:tracking-[0.16em] whitespace-nowrap font-semibold uppercase pl-2.5 pr-3.5 py-1.5 rounded-full mb-5 short:mb-3.5 border border-white/15 md:bg-[#CC0000] md:backdrop-blur-sm md:text-white md:text-[12px] md:font-bold md:tracking-widest md:px-4 md:mb-6 md:border-[#FFFF00]/40 md:shadow-md">
                 <span className="material-symbols-outlined text-[#FFFF00] text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
                 Bankura's Trusted Optometric Clinic
               </span>
-              <h1 className="text-[40px] sm:text-[54px] md:text-[64px] lg:text-[72px] font-bold leading-[1.08] tracking-tight text-white mb-4">
+              <h1 className="text-[clamp(2.4rem,10.5vw,3.25rem)] sm:text-[54px] md:text-[64px] lg:text-[72px] font-bold leading-[1.04] md:leading-[1.08] tracking-[-0.025em] md:tracking-tight text-white mb-5 short:mb-3 md:mb-4">
                 <span className="sr-only">Dey Optical, Beliatore: eye clinic and optical shop in Bankura. </span>
                 Try It.
                 <br />
                 <TypewriterHeadline />
               </h1>
+              <span
+                aria-hidden="true"
+                className="md:hidden short:hidden block w-14 h-[3px] rounded-full bg-gradient-to-r from-[#FFFF00] via-[#FACC15] to-[#CC0000] mb-5"
+              />
             </div>
 
             <p
-              className="hero-enter hero-enter-2 text-[18px] md:text-[20px] text-white/80 font-normal leading-relaxed mb-8 max-w-lg"
+              className="hero-enter hero-enter-2 text-[15.5px] leading-[1.65] text-white/75 mb-7 short:text-[15px] short:leading-[1.55] short:mb-5 md:text-[20px] md:leading-relaxed md:text-white/80 md:mb-8 font-normal max-w-lg"
             >
               Premium eyecare, boutique eyewear, and precision lens fabrication in Beliatore. Chamber consultations by Senior Eye Specialists &amp; Phaco Surgeons.
             </p>
 
-            <div className="hero-enter hero-enter-3 flex flex-wrap gap-4">
+            <div className="hero-enter hero-enter-3 grid grid-cols-1 gap-3 short:gap-2.5 md:flex md:flex-wrap md:gap-4">
               <Link
                 to="/booking"
                 onNavigate={handleBookingClick}
-                className="px-8 py-4 bg-[#CC0000] text-white rounded-2xl text-[16px] font-bold shadow-xl hover:bg-[#DC143C] hover:shadow-2xl active:scale-95 transition-all duration-200 flex items-center gap-2 cursor-pointer"
+                className="group w-full h-14 short:h-[3.25rem] pl-6 pr-2 justify-between rounded-full bg-gradient-to-r from-[#CC0000] to-[#E11D48] shadow-[0_14px_32px_-10px_rgba(220,20,60,0.75)] ring-1 ring-inset ring-white/15 md:w-auto md:h-auto md:px-8 md:py-4 md:justify-start md:rounded-2xl md:bg-none md:bg-[#CC0000] md:shadow-xl md:ring-0 text-white text-[16px] font-bold hover:bg-[#DC143C] hover:shadow-2xl active:scale-[0.98] md:active:scale-95 transition-all duration-200 flex items-center gap-2 cursor-pointer"
               >
-                <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>calendar_month</span>
-                Book Appointment
+                <span className="flex items-center gap-2.5 md:gap-2">
+                  <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>calendar_month</span>
+                  Book Appointment
+                </span>
+                <span aria-hidden="true" className="md:hidden w-10 h-10 rounded-full bg-white text-[#CC0000] flex items-center justify-center shadow-md transition-transform duration-200 group-active:translate-x-0.5">
+                  <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
+                </span>
               </Link>
               <Link
                 to="/gallery"
                 onNavigate={handleGalleryClick}
-                className="px-8 py-4 bg-white/15 backdrop-blur-sm text-white border border-white/30 hover:border-[#FFFF00]/60 hover:bg-[#FFFF00]/15 rounded-2xl text-[16px] font-bold active:scale-95 transition-all duration-200 flex items-center gap-2 cursor-pointer"
+                className="w-full h-14 short:h-[3.25rem] justify-center rounded-full bg-white/[0.08] backdrop-blur-md border border-white/20 md:w-auto md:h-auto md:px-8 md:py-4 md:justify-start md:rounded-2xl md:bg-white/15 md:backdrop-blur-sm md:border-white/30 text-white hover:border-[#FFFF00]/60 hover:bg-[#FFFF00]/15 text-[16px] font-bold active:scale-[0.98] md:active:scale-95 transition-all duration-200 flex items-center gap-2 cursor-pointer"
               >
                 <span className="material-symbols-outlined text-[20px]">photo_library</span>
                 View Gallery
@@ -312,12 +381,12 @@ function HeroSectionComponent({ scrollTo, navigate }) {
           </div>
         </div>
 
-        {/* Carousel dots */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex gap-2 z-20">
+        {/* Carousel dots (desktop) */}
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 hidden md:flex gap-2 z-20">
           {CAROUSEL_IMAGES.map((_, idx) => (
             <button
               key={idx}
-              onClick={() => { setShowAllSlides(true); setCurrentSlide(idx); }}
+              onClick={() => goToSlide(idx)}
               className={`transition-all duration-300 rounded-full ${idx === currentSlide
                 ? 'w-8 h-2.5 bg-[#FFFF00] shadow-sm'
                 : 'w-2.5 h-2.5 bg-white/50 hover:bg-white/80'

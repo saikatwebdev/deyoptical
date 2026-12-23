@@ -1,5 +1,6 @@
 import forms from '@tailwindcss/forms';
 import containerQueries from '@tailwindcss/container-queries';
+import plugin from 'tailwindcss/plugin';
 
 // Design tokens moved verbatim from the former in-browser Tailwind CDN config in index.html.
 // Compiling at build time removes ~100 KB of render-blocking runtime JS and the
@@ -115,5 +116,10 @@ export default {
       },
     },
   },
-  plugins: [forms, containerQueries],
+  plugins: [
+    forms,
+    containerQueries,
+    // `short:` = phones with a short viewport (e.g. 360×740); used to compact the mobile hero.
+    plugin(({ addVariant }) => addVariant('short', '@media (max-width: 767px) and (max-height: 780px)')),
+  ],
 };

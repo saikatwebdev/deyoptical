@@ -546,10 +546,30 @@ header button:active {
   animation: deyFadeUp 0.38s cubic-bezier(0.33, 1, 0.68, 1) both;
 }
 
+/* Mobile hero: slow zoom-out on the active slide, and the story-style progress bar. */
+@keyframes heroKenBurns {
+  from { transform: scale(1.1); }
+  to   { transform: scale(1); }
+}
+@keyframes heroProgress {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+@media (max-width: 767px) {
+  .hero-kenburns {
+    animation: heroKenBurns 7s cubic-bezier(0.25, 0.6, 0.3, 1) both;
+  }
+}
+.hero-progress-fill {
+  animation: heroProgress 4.5s linear both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .hero-enter,
   [data-boot-reveal],
-  .gallery-card-enter {
+  .gallery-card-enter,
+  .hero-kenburns,
+  .hero-progress-fill {
     animation: none;
   }
 }
