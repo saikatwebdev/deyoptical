@@ -7,6 +7,7 @@ import Footer from './components/Footer.jsx';
 import OffersFloatingButton from './components/OffersFloatingButton.jsx';
 import MobileBottomNav from './components/MobileBottomNav.jsx';
 import Link from './components/Link.jsx';
+import WhatsAppIcon from './components/WhatsAppIcon.jsx';
 
 import BookingPage from './pages/BookingPage.jsx';
 import GalleryPage from './pages/GalleryPage.jsx';
@@ -52,27 +53,34 @@ const syncHeadForPage = (page) => {
 };
 
 function NotFoundPage({ navigate }) {
+  const links = [
+    { to: "/booking", page: "booking", label: "Book Appointment", icon: "calendar_month" },
+    { to: "/lenses", page: "lenses", label: "Lenses & Eyewear", icon: "visibility" },
+    { to: "/gallery", page: "gallery", label: "Gallery", icon: "photo_library" },
+  ];
   return (
-    <div className="min-h-[70vh] bg-background pt-28 sm:pt-32 pb-16 flex items-center">
-      <div className="max-w-xl mx-auto px-4 text-center">
-        <span className="material-symbols-outlined text-[48px] text-[#CC0000] mb-3">visibility_off</span>
-        <h1 className="text-2xl sm:text-3xl font-bold text-on-surface tracking-tight mb-2">Page not found</h1>
-        <p className="text-sm sm:text-base text-secondary mb-6">
-          The page you were looking for doesn&apos;t exist or has moved. These pages may help:
-        </p>
-        <div className="flex flex-wrap justify-center gap-3">
-          <Link to="/" onNavigate={() => navigate('home')} className="px-5 py-2.5 rounded-xl bg-[#CC0000] text-white font-bold text-sm hover:bg-[#DC143C] transition-colors">
-            Home
-          </Link>
-          <Link to="/booking" onNavigate={() => navigate('booking')} className="px-5 py-2.5 rounded-xl bg-surface-container-high text-on-surface font-bold text-sm hover:bg-surface-container-highest transition-colors">
-            Book Appointment
-          </Link>
-          <Link to="/lenses" onNavigate={() => navigate('lenses')} className="px-5 py-2.5 rounded-xl bg-surface-container-high text-on-surface font-bold text-sm hover:bg-surface-container-highest transition-colors">
-            Lenses &amp; Eyewear
-          </Link>
-          <Link to="/gallery" onNavigate={() => navigate('gallery')} className="px-5 py-2.5 rounded-xl bg-surface-container-high text-on-surface font-bold text-sm hover:bg-surface-container-highest transition-colors">
-            Gallery
-          </Link>
+    <div className="flex min-h-[80vh] items-center bg-mist pb-16 pt-28 sm:pt-32">
+      <div className="page-x">
+        <div className="card mx-auto max-w-xl p-7 text-center sm:p-10">
+          <span className="icon-tile mx-auto mb-5 h-14 w-14">
+            <span className="material-symbols-outlined text-[30px]">visibility_off</span>
+          </span>
+          <h1 className="text-[28px] font-bold tracking-[-0.02em] text-ink sm:text-[34px]">Page not found</h1>
+          <p className="lead mx-auto mt-2 max-w-md">
+            The page you were looking for doesn&apos;t exist or has moved. These pages may help:
+          </p>
+          <div className="mt-7 grid gap-3 sm:grid-cols-2">
+            <Link to="/" onNavigate={() => navigate("home")} className="btn btn-primary sm:col-span-2">
+              <span className="material-symbols-outlined text-[20px]">home</span>
+              Home
+            </Link>
+            {links.map((l) => (
+              <Link key={l.page} to={l.to} onNavigate={() => navigate(l.page)} className="btn btn-light last:sm:col-span-2">
+                <span className="material-symbols-outlined text-[20px] text-primary">{l.icon}</span>
+                {l.label}
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
     </div>
@@ -174,8 +182,8 @@ function MainApp({ initialPage }) {
       {/* Top Navigation Bar (Desktop remains identical; Mobile avoids duplicate links) */}
       <NavBar scrollTo={scrollTo} navigate={navigate} currentPage={currentPage} />
 
-      {/* Main Content View with mobile safe bottom spacing for the fixed navigation */}
-      <main className="flex-1 pb-20 md:pb-0">
+      {/* Main content (the footer carries the bottom-bar spacing on phones) */}
+      <main className="flex-1">
         {currentPage === 'home' && (
           <>
             <section ref={homeRef} id="home">
@@ -221,12 +229,9 @@ function MainApp({ initialPage }) {
         target="_blank"
         rel="noopener noreferrer"
         aria-label="Chat on WhatsApp"
-        className="fixed bottom-20 md:bottom-6 right-5 md:right-6 z-40 w-14 h-14 rounded-full shadow-2xl flex items-center justify-center transition-transform duration-200 hover:scale-110 active:scale-95 cursor-pointer"
-        style={{ background: '#25D366' }}
+        className="fixed bottom-20 right-5 z-40 flex h-14 w-14 cursor-pointer items-center justify-center rounded-full bg-[#25D366] text-white shadow-[0_14px_30px_-10px_rgba(18,140,74,0.75)] ring-4 ring-white/70 transition-transform duration-200 hover:scale-105 active:scale-95 md:bottom-6 md:right-6"
       >
-        <svg viewBox="0 0 32 32" width="28" height="28" fill="white" xmlns="http://www.w3.org/2000/svg">
-          <path d="M16.004 2.667C8.637 2.667 2.667 8.636 2.667 16c0 2.344.636 4.627 1.844 6.627L2.667 29.333l6.906-1.812A13.26 13.26 0 0016.004 29.333C23.37 29.333 29.333 23.364 29.333 16S23.37 2.667 16.004 2.667zm0 2.4c5.955 0 10.796 4.84 10.796 10.933 0 6.093-4.841 10.933-10.796 10.933a10.76 10.76 0 01-5.481-1.5l-.389-.232-4.096 1.075 1.095-3.985-.256-.406a10.78 10.78 0 01-1.669-5.885C5.208 9.907 10.05 5.067 16.004 5.067zm-3.063 5.2c-.197 0-.518.074-.79.37-.272.296-1.04 1.016-1.04 2.477s1.065 2.873 1.213 3.07c.148.197 2.07 3.248 5.07 4.428 2.49.983 3.002.787 3.542.737.54-.049 1.74-.712 1.986-1.4.247-.687.247-1.276.173-1.4-.074-.123-.272-.197-.567-.345-.296-.148-1.74-.857-2.012-.955-.271-.099-.468-.148-.665.148-.196.296-.762.955-.934 1.153-.173.197-.345.222-.64.074-.296-.148-1.248-.46-2.378-1.467-.879-.783-1.472-1.75-1.645-2.047-.172-.296-.018-.456.13-.603.133-.133.296-.345.444-.518.148-.173.197-.296.296-.493.099-.197.049-.37-.025-.518-.074-.148-.657-1.618-.912-2.21-.24-.577-.487-.498-.665-.507-.173-.007-.37-.01-.567-.01z" />
-        </svg>
+        <WhatsAppIcon size={28} />
       </a>
 
       {/* Offers Floating Button */}

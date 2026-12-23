@@ -1,35 +1,30 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, memo } from 'react';
 import { useAdminData } from '../context/AdminDataContext.jsx';
+import WhatsAppIcon from './WhatsAppIcon.jsx';
 
 const WHATSAPP_NUMBER = '917551808245';
 const DRAG_THRESHOLD = 5; // px before we decide it's a drag, not a tap
 
 const OfferCard = memo(function OfferCard({ offer, onClaim }) {
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-4 sm:p-5 shadow-sm hover:shadow-md transition-shadow duration-200">
-      <div className="flex items-center justify-between mb-2.5">
-        <span className="inline-block bg-[#CC0000] text-[#FFFF00] border border-[#FFFF00]/40 text-[10px] font-bold tracking-wider uppercase px-2.5 py-1 rounded-full shadow-xs">
+    <article className="rounded-[1.4rem] border border-ink/[0.07] bg-white p-4 shadow-soft sm:p-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <span className="chip bg-primary text-[10.5px] uppercase tracking-[0.12em] text-[#FFFF00]">
           {offer.badge}
         </span>
-        <span className="text-[11px] text-gray-400 font-medium">{offer.validTill}</span>
+        <span className="text-[12px] font-medium text-ink/55">{offer.validTill}</span>
       </div>
-      <h4 className="text-[15px] sm:text-[16px] font-bold text-gray-900 leading-snug mb-1.5">
+      <h4 className="mb-1.5 text-[16px] font-bold leading-snug text-ink">
         {offer.title}
       </h4>
-      <p className="text-[13px] text-gray-500 leading-relaxed mb-4">
+      <p className="mb-4 text-[14px] leading-relaxed text-ink/65">
         {offer.description}
       </p>
-      <button
-        onClick={() => onClaim(offer)}
-        className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-[13px] font-bold text-white transition-all duration-200 active:scale-95 cursor-pointer"
-        style={{ background: '#25D366' }}
-      >
-        <svg viewBox="0 0 32 32" width="16" height="16" fill="white" xmlns="http://www.w3.org/2000/svg">
-          <path d="M16.004 2.667C8.637 2.667 2.667 8.636 2.667 16c0 2.344.636 4.627 1.844 6.627L2.667 29.333l6.906-1.812A13.26 13.26 0 0016.004 29.333C23.37 29.333 29.333 23.364 29.333 16S23.37 2.667 16.004 2.667zm-3.063 7.6c-.197 0-.518.074-.79.37-.272.296-1.04 1.016-1.04 2.477s1.065 2.873 1.213 3.07c.148.197 2.07 3.248 5.07 4.428 2.49.983 3.002.787 3.542.737.54-.049 1.74-.712 1.986-1.4.247-.687.247-1.276.173-1.4-.074-.123-.272-.197-.567-.345-.296-.148-1.74-.857-2.012-.955-.271-.099-.468-.148-.665.148-.196.296-.762.955-.934 1.153-.173.197-.345.222-.64.074-.296-.148-1.248-.46-2.378-1.467-.879-.783-1.472-1.75-1.645-2.047-.172-.296-.018-.456.13-.603.133-.133.296-.345.444-.518.148-.173.197-.296.296-.493.099-.197.049-.37-.025-.518-.074-.148-.657-1.618-.912-2.21-.24-.577-.487-.498-.665-.507-.173-.007-.37-.01-.567-.01z" />
-        </svg>
+      <button type="button" onClick={() => onClaim(offer)} className="btn btn-whatsapp btn-sm w-full">
+        <WhatsAppIcon size={17} />
         Claim via WhatsApp
       </button>
-    </div>
+    </article>
   );
 });
 
@@ -188,7 +183,7 @@ function OffersFloatingButton() {
         onTouchStart={onPointerDown}
         onClick={handleClick}
         aria-label="View current offers"
-        className="offers-fab fixed z-[60] flex items-center gap-2 px-4 py-2.5 rounded-full shadow-2xl select-none touch-none"
+        className="offers-fab fixed z-[60] flex h-14 w-14 touch-none select-none flex-col items-center justify-center gap-0 rounded-full bg-gradient-to-br from-[#CC0000] to-[#DC143C] ring-2 ring-[#FFFF00] sm:h-auto sm:min-h-[46px] sm:w-auto sm:flex-row sm:gap-2 sm:py-2.5 sm:pl-3.5 sm:pr-4"
         style={{
           left: pos ? `${pos.x}px` : 'auto',
           right: pos ? 'auto' : '1.5rem',
@@ -196,14 +191,12 @@ function OffersFloatingButton() {
           bottom: pos ? 'auto' : '5.75rem',
           transform: 'none',
           opacity: pos ? 1 : 0,
-          background: '#CC0000',
-          border: '2.5px solid #FFFF00',
           cursor: 'grab',
         }}
       >
-        <span className="text-[18px] leading-none pointer-events-none">🎉</span>
-        <span className="text-white text-[13px] font-bold tracking-wide uppercase pointer-events-none">Offers</span>
-        <span className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-[#CC0000] bg-[#FFFF00] border border-[#FFFF00] shadow pointer-events-none">
+        <span className="material-symbols-outlined pointer-events-none text-[21px] leading-none text-[#FFFF00]" style={{ fontVariationSettings: "'FILL' 1" }}>redeem</span>
+        <span className="pointer-events-none mt-0.5 text-[9.5px] font-bold uppercase leading-none tracking-[0.06em] text-white sm:mt-0 sm:text-[13px] sm:tracking-[0.08em]">Offers</span>
+        <span className="pointer-events-none absolute -right-1.5 -top-1.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-[#FFFF00] px-1 text-[11px] font-bold text-[#CC0000] shadow ring-2 ring-white">
           {activeOffers.length}
         </span>
       </button>
@@ -211,56 +204,58 @@ function OffersFloatingButton() {
       {/* ── Backdrop ── */}
       {isOpen && (
         <div
-          className="fixed inset-0 z-[65] bg-black/40 backdrop-blur-sm"
+          className="fixed inset-0 z-[65] bg-ink/50 backdrop-blur-sm"
           aria-hidden="true"
         />
       )}
 
-      {/* ── Offers Panel (centered in viewport) ── */}
+      {/* ── Offers Panel: bottom sheet on phones, centred card from sm up ── */}
       <div
         ref={panelRef}
-        className={`fixed z-[70] transition-all duration-300 ease-out ${isOpen
-            ? 'opacity-100 pointer-events-auto'
-            : 'opacity-0 pointer-events-none'
-          }`}
-        style={{
-          top: '50%',
-          left: '50%',
-          transform: isOpen
-            ? 'translate(-50%, -50%)'
-            : 'translate(-50%, calc(-50% + 16px))',
-          width: 'min(420px, calc(100vw - 2rem))',
-        }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="offers-title"
+        aria-hidden={!isOpen}
+        className={`fixed inset-x-0 bottom-0 z-[70] transition-all duration-300 ease-out sm:inset-x-auto sm:bottom-auto sm:left-1/2 sm:top-1/2 sm:w-[440px] sm:-translate-x-1/2 ${
+          isOpen
+            ? 'pointer-events-auto translate-y-0 opacity-100 sm:-translate-y-1/2'
+            : 'pointer-events-none translate-y-full opacity-0 sm:translate-y-[calc(-50%+16px)]'
+        }`}
       >
-        <div className="bg-gray-50 rounded-3xl shadow-2xl border border-gray-200 overflow-hidden max-h-[80vh] flex flex-col">
+        <div className="flex max-h-[85svh] flex-col overflow-hidden rounded-t-[1.75rem] bg-mist shadow-lift sm:max-h-[80vh] sm:rounded-[1.75rem]">
+          <div className="sheet-handle" aria-hidden="true" />
           {/* Header */}
-          <div className="flex items-center justify-between px-5 py-4 bg-white border-b border-gray-100">
-            <div className="flex items-center gap-2.5">
-              <span className="w-9 h-9 rounded-xl bg-[#CC0000] text-[#FFFF00] flex items-center justify-center text-[18px]">🎁</span>
+          <div className="flex items-center justify-between gap-3 border-b border-ink/[0.06] bg-white px-5 py-4">
+            <div className="flex items-center gap-3">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#CC0000] to-[#DC143C] text-[#FFFF00] shadow-glow">
+                <span className="material-symbols-outlined text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>redeem</span>
+              </span>
               <div>
-                <h3 className="text-[16px] font-bold text-gray-900 leading-tight">Special Offers</h3>
-                <p className="text-[11px] text-gray-400 font-medium">Dey Optical, Beliatore</p>
+                <h3 id="offers-title" className="text-[17px] font-bold leading-tight text-ink">Special Offers</h3>
+                <p className="text-[12.5px] font-medium text-ink/55">Dey Optical, Beliatore</p>
               </div>
             </div>
             <button
+              type="button"
               onClick={() => setIsOpen(false)}
-              className="w-8 h-8 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors cursor-pointer"
+              className="icon-btn bg-ink/[0.05] text-ink/60 hover:bg-ink/10 hover:text-ink"
               aria-label="Close offers"
+              tabIndex={isOpen ? 0 : -1}
             >
-              <span className="material-symbols-outlined text-gray-500 text-[18px]">close</span>
+              <span className="material-symbols-outlined text-[20px]">close</span>
             </button>
           </div>
 
           {/* Offers List */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3 overscroll-contain">
+          <div className="flex-1 space-y-3 overflow-y-auto overscroll-contain p-4">
             {activeOffers.map((offer, idx) => (
               <OfferCard key={offer.id || offer.offerId || offer._id || idx} offer={offer} onClaim={handleClaim} />
             ))}
           </div>
 
           {/* Footer */}
-          <div className="px-5 py-3 bg-white border-t border-gray-100 text-center">
-            <p className="text-[11px] text-gray-400">
+          <div className="border-t border-ink/[0.06] bg-white px-5 py-3 pb-[calc(0.75rem_+_env(safe-area-inset-bottom))] text-center sm:pb-3">
+            <p className="text-[12px] text-ink/55">
               Tap an offer to claim via WhatsApp • Terms apply
             </p>
           </div>

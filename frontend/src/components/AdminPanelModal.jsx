@@ -57,13 +57,18 @@ export default function AdminPanelModal() {
   const [pinChangeMsg, setPinChangeMsg] = useState({ type: '', text: '' });
 
   // Handle Login
-  const handleLoginSubmit = (e) => {
+  const [isLoggingIn, setIsLoggingIn] = useState(false);
+  const handleLoginSubmit = async (e) => {
     e.preventDefault();
+    if (isLoggingIn) return;
     if (!pinInput.trim()) {
       setPinError('Please enter your admin passcode.');
       return;
     }
-    const success = login(pinInput);
+    // login() is async (API call): await it so a wrong passcode actually shows the error
+    setIsLoggingIn(true);
+    const success = await login(pinInput);
+    setIsLoggingIn(false);
     if (success) {
       setPinError('');
       setPinInput('');
@@ -379,14 +384,14 @@ export default function AdminPanelModal() {
   if (!isAdminOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-black/75 backdrop-blur-md overflow-y-auto">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-ink/75 backdrop-blur-md overflow-y-auto">
       {/* ── Lock Screen / Authentication Card ── */}
       {!isAuthenticated ? (
-        <div className="relative w-full max-w-md bg-white rounded-3xl shadow-2xl border border-gray-200 p-6 sm:p-8 text-on-surface animate-fade-in my-auto">
+        <div className="relative w-full max-w-md bg-white rounded-[1.75rem] shadow-lift border border-ink/[0.07] p-6 sm:p-8 text-on-surface animate-fade-in my-auto">
           {/* Close button */}
           <button
             onClick={closeAdmin}
-            className="absolute top-4 right-4 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors cursor-pointer text-gray-500 hover:text-gray-800"
+            className="absolute top-4 right-4 w-11 h-11 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors cursor-pointer text-gray-500 hover:text-gray-800"
             aria-label="Close Admin Modal"
           >
             <span className="material-symbols-outlined text-[20px]">close</span>
@@ -398,7 +403,7 @@ export default function AdminPanelModal() {
                 shield_person
               </span>
             </div>
-            <h2 className="text-2xl font-bold text-gray-900 tracking-tight">Dey Optical Admin</h2>
+            <h2 className="text-2xl font-bold text-ink tracking-tight">Dey Optical Admin</h2>
             <p className="text-[13px] text-gray-500 mt-1">
               Owner portal to update Offers &amp; Doctor Chamber schedules
             </p>
@@ -419,27 +424,30 @@ export default function AdminPanelModal() {
                   }}
                   placeholder="Enter passcode"
                   autoFocus
-                  className="w-full px-4 py-3 rounded-xl border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent text-sm font-medium pr-10"
+                  className="field pr-12"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPin(!showPin)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 cursor-pointer"
+                  aria-label={showPin ? "Hide passcode" : "Show passcode"}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 flex h-11 w-11 items-center justify-center rounded-full text-gray-400 hover:text-gray-600 cursor-pointer"
                 >
                   <span className="material-symbols-outlined text-[20px]">
                     {showPin ? 'visibility_off' : 'visibility'}
                   </span>
                 </button>
               </div>
-              {pinError && <p className="text-xs text-red-600 font-semibold mt-1.5">{pinError}</p>}
+              {pinError && <p className="text-xs text-red-600 font-semibold mt-1.5" role="alert">{pinError}</p>}
             </div>
 
             <button
               type="submit"
-              className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary/95 text-white font-bold text-sm shadow-md transition-all active:scale-98 flex items-center justify-center gap-2 cursor-pointer"
+              className="btn btn-primary btn-lg w-full"
+              disabled={isLoggingIn}
+              aria-busy={isLoggingIn}
             >
-              <span className="material-symbols-outlined text-[18px]">lock_open</span>
-              <span>Access Admin Dashboard</span>
+              <span className={`material-symbols-outlined text-[18px] ${isLoggingIn ? 'animate-spin' : ''}`}>{isLoggingIn ? 'progress_activity' : 'lock_open'}</span>
+              <span>{isLoggingIn ? 'Checking…' : 'Access Admin Dashboard'}</span>
             </button>
           </form>
 
@@ -451,9 +459,9 @@ export default function AdminPanelModal() {
         </div>
       ) : (
         /* ── Full Admin Dashboard ── */
-        <div className="relative w-full max-w-5xl bg-white rounded-3xl shadow-2xl border border-gray-200 overflow-hidden flex flex-col max-h-[92vh] my-auto">
+        <div className="relative w-full max-w-5xl bg-white rounded-[1.75rem] shadow-lift border border-ink/[0.07] overflow-hidden flex flex-col max-h-[92vh] my-auto">
           {/* Header */}
-          <div className="px-6 py-4 bg-gray-900 text-white flex items-center justify-between flex-wrap gap-3 border-b border-gray-800 flex-shrink-0">
+          <div className="on-dark px-4 sm:px-6 py-4 bg-ink text-white flex items-center justify-between flex-wrap gap-3 border-b border-white/[0.08] flex-shrink-0">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center text-white shadow-sm flex-shrink-0">
                 <span className="material-symbols-outlined text-[22px]" style={{ fontVariationSettings: "'FILL' 1" }}>
@@ -461,9 +469,9 @@ export default function AdminPanelModal() {
                 </span>
               </div>
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <h2 className="text-lg font-bold leading-tight">Dey Optical Admin Portal</h2>
-                  <span className="inline-flex items-center gap-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
+                  <span className="inline-flex whitespace-nowrap items-center gap-1 bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold px-2 py-0.5 rounded-full">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
                     Live Sync Active
                   </span>
@@ -475,7 +483,7 @@ export default function AdminPanelModal() {
             <div className="flex items-center gap-2">
               <button
                 onClick={closeAdmin}
-                className="px-3.5 py-1.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="min-h-[44px] min-w-[44px] justify-center px-3.5 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-gray-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                 title="Return to website preview"
               >
                 <span className="material-symbols-outlined text-[16px]">visibility</span>
@@ -483,7 +491,7 @@ export default function AdminPanelModal() {
               </button>
               <button
                 onClick={logout}
-                className="px-3 py-1.5 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                className="min-h-[44px] min-w-[44px] justify-center px-3 py-1.5 rounded-full bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                 title="Log out from admin"
               >
                 <span className="material-symbols-outlined text-[16px]">logout</span>
@@ -491,7 +499,7 @@ export default function AdminPanelModal() {
               </button>
               <button
                 onClick={closeAdmin}
-                className="w-8 h-8 rounded-full bg-gray-800 hover:bg-gray-700 flex items-center justify-center text-gray-300 hover:text-white transition-colors cursor-pointer ml-1"
+                className="w-11 h-11 rounded-full bg-white/[0.08] hover:bg-white/[0.14] flex items-center justify-center text-gray-300 hover:text-white transition-colors cursor-pointer ml-1"
                 aria-label="Close"
               >
                 <span className="material-symbols-outlined text-[18px]">close</span>
@@ -500,45 +508,45 @@ export default function AdminPanelModal() {
           </div>
 
           {/* Navigation Tabs */}
-          <div className="flex items-center border-b border-gray-200 bg-gray-50/80 px-6 gap-2 overflow-x-auto flex-shrink-0">
+          <div className="flex items-center border-b border-gray-200 bg-mist px-3 sm:px-6 gap-1 sm:gap-2 overflow-x-auto scrollbar-none flex-shrink-0">
             <button
               onClick={() => setActiveTab('offers')}
               className={`py-3.5 px-4 font-bold text-xs uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'offers'
-                  ? 'border-primary text-primary bg-white shadow-xs rounded-t-xl'
+                  ? 'border-primary text-primary bg-white shadow-soft rounded-t-xl'
                   : 'border-transparent text-gray-500 hover:text-gray-800'
               }`}
             >
-              <span className="text-[16px]">🎉</span>
+              <span className="material-symbols-outlined text-[18px]">redeem</span>
               <span>1. Special Offers ({offers.length})</span>
             </button>
             <button
               onClick={() => setActiveTab('doctors')}
               className={`py-3.5 px-4 font-bold text-xs uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'doctors'
-                  ? 'border-primary text-primary bg-white shadow-xs rounded-t-xl'
+                  ? 'border-primary text-primary bg-white shadow-soft rounded-t-xl'
                   : 'border-transparent text-gray-500 hover:text-gray-800'
               }`}
             >
-              <span className="text-[16px]">👨‍⚕️</span>
+              <span className="material-symbols-outlined text-[18px]">stethoscope</span>
               <span>2. Eye Specialist Timing &amp; Availability</span>
             </button>
             <button
               onClick={() => setActiveTab('gallery')}
               className={`py-3.5 px-4 font-bold text-xs uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'gallery'
-                  ? 'border-primary text-primary bg-white shadow-xs rounded-t-xl'
+                  ? 'border-primary text-primary bg-white shadow-soft rounded-t-xl'
                   : 'border-transparent text-gray-500 hover:text-gray-800'
               }`}
             >
-              <span className="text-[16px]">🖼️</span>
+              <span className="material-symbols-outlined text-[18px]">photo_library</span>
               <span>3. Gallery Photos ({(gallery || []).length})</span>
             </button>
             <button
               onClick={() => setActiveTab('settings')}
               className={`py-3.5 px-4 font-bold text-xs uppercase tracking-wider flex items-center gap-2 border-b-2 transition-all cursor-pointer whitespace-nowrap ${
                 activeTab === 'settings'
-                  ? 'border-primary text-primary bg-white shadow-xs rounded-t-xl'
+                  ? 'border-primary text-primary bg-white shadow-soft rounded-t-xl'
                   : 'border-transparent text-gray-500 hover:text-gray-800'
               }`}
             >
@@ -552,11 +560,11 @@ export default function AdminPanelModal() {
             {/* ════════════ TAB 1: OFFERS MANAGER ════════════ */}
             {activeTab === 'offers' && (
               <div className="space-y-6">
-                <div className="flex items-center justify-between flex-wrap gap-3 bg-white p-4 rounded-2xl border border-gray-200 shadow-xs">
+                <div className="flex items-center justify-between flex-wrap gap-3 bg-white p-4 rounded-2xl border border-gray-200 shadow-soft">
                   <div>
-                    <h3 className="font-bold text-gray-900 text-base">Promotional Offers &amp; Discounts</h3>
+                    <h3 className="font-bold text-ink text-base">Promotional Offers &amp; Discounts</h3>
                     <p className="text-xs text-gray-500">
-                      These offers appear inside the blinking floating offers button on the website.
+                      These offers appear in the floating Offers button on the website.
                     </p>
                   </div>
                   <div className="flex items-center gap-2">
@@ -584,7 +592,7 @@ export default function AdminPanelModal() {
                   {offers.map((offer, idx) => (
                     <div
                       key={offer.id || offer.offerId || offer._id || idx}
-                      className={`relative rounded-2xl border p-4 sm:p-5 transition-all bg-white shadow-xs ${
+                      className={`relative rounded-2xl border p-4 sm:p-5 transition-all bg-white shadow-soft ${
                         offer.active ? 'border-gray-200' : 'border-dashed border-gray-300 opacity-60 bg-gray-50'
                       }`}
                     >
@@ -610,7 +618,7 @@ export default function AdminPanelModal() {
                         </button>
                       </div>
 
-                      <h4 className="font-bold text-gray-900 text-sm sm:text-base leading-snug mb-1">
+                      <h4 className="font-bold text-ink text-sm sm:text-base leading-snug mb-1">
                         {offer.title}
                       </h4>
                       <p className="text-xs text-gray-600 leading-relaxed line-clamp-2 mb-4">
@@ -649,7 +657,7 @@ export default function AdminPanelModal() {
                     <p className="text-sm text-gray-500 font-medium">No offers currently created.</p>
                     <button
                       onClick={handleStartAddOffer}
-                      className="mt-3 px-4 py-2 bg-primary text-white text-xs font-bold rounded-xl shadow-xs"
+                      className="mt-3 px-4 py-2 bg-primary text-white text-xs font-bold rounded-xl shadow-soft"
                     >
                       Create First Offer
                     </button>
@@ -662,9 +670,9 @@ export default function AdminPanelModal() {
             {activeTab === 'doctors' && (
               <div className="space-y-6">
                 {/* Doctor Selection Pill Selector */}
-                <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-xs flex items-center justify-between flex-wrap gap-3">
+                <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-soft flex items-center justify-between flex-wrap gap-3">
                   <div>
-                    <h3 className="font-bold text-gray-900 text-base">Eye Specialist Chamber &amp; Availability</h3>
+                    <h3 className="font-bold text-ink text-base">Eye Specialist Chamber &amp; Availability</h3>
                     <p className="text-xs text-gray-500">
                       Update visiting days, next specific dates, timings, availability badges, and WhatsApp notices.
                     </p>
@@ -706,7 +714,7 @@ export default function AdminPanelModal() {
 
                 {/* Edit Form for selected Doctor */}
                 {currentDoctor && (
-                  <div className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-7 shadow-xs space-y-6">
+                  <div className="bg-white rounded-2xl border border-gray-200 p-5 sm:p-7 shadow-soft space-y-6">
                     {/* Doctor Header Banner */}
                     <div className="flex items-center gap-4 pb-6 border-b border-gray-100">
                       <img
@@ -716,7 +724,7 @@ export default function AdminPanelModal() {
                       />
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h4 className="text-xl font-bold text-gray-900 leading-tight">
+                          <h4 className="text-xl font-bold text-ink leading-tight">
                             {currentDoctor.name}
                           </h4>
                           <span className="bg-primary/10 text-primary font-bold text-[11px] px-2.5 py-0.5 rounded-full">
@@ -741,7 +749,7 @@ export default function AdminPanelModal() {
                         <select
                           value={currentDoctor.availabilityStatus || 'available'}
                           onChange={(e) => handleDoctorChange('availabilityStatus', e.target.value)}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-white cursor-pointer"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-medium text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 bg-white cursor-pointer"
                         >
                           <option value="available">🟢 Available (Booking Open)</option>
                           <option value="limited">🟡 Few Slots Remaining (Fast Filling)</option>
@@ -763,7 +771,7 @@ export default function AdminPanelModal() {
                           value={currentDoctor.availabilityLabel || 'Booking Open'}
                           onChange={(e) => handleDoctorChange('availabilityLabel', e.target.value)}
                           placeholder="e.g. Booking Open, Few Slots Left, Next: 23 Nov"
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-medium text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
                         />
                       </div>
 
@@ -777,7 +785,7 @@ export default function AdminPanelModal() {
                           value={currentDoctor.scheduleDay || ''}
                           onChange={(e) => handleDoctorChange('scheduleDay', e.target.value)}
                           placeholder="e.g. Every Sunday, Every Thursday"
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-medium text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
                         />
                       </div>
 
@@ -791,7 +799,7 @@ export default function AdminPanelModal() {
                           value={currentDoctor.nextDate || ''}
                           onChange={(e) => handleDoctorChange('nextDate', e.target.value)}
                           placeholder="e.g. Sunday, 23 Nov 2026"
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-medium text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
                         />
                         <p className="text-[11px] text-gray-400 mt-1">
                           Specify the exact next date (e.g. "Sunday, 23 Nov 2026")
@@ -808,7 +816,7 @@ export default function AdminPanelModal() {
                           value={currentDoctor.scheduleTime || ''}
                           onChange={(e) => handleDoctorChange('scheduleTime', e.target.value)}
                           placeholder="e.g. 11:30 AM – 1:00 PM"
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-medium text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
                         />
                       </div>
 
@@ -822,7 +830,7 @@ export default function AdminPanelModal() {
                           value={currentDoctor.scheduleBadge || ''}
                           onChange={(e) => handleDoctorChange('scheduleBadge', e.target.value)}
                           placeholder="e.g. Every Sunday or Next: 23 Nov"
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                          className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-medium text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
                         />
                       </div>
                     </div>
@@ -837,7 +845,7 @@ export default function AdminPanelModal() {
                         value={currentDoctor.notice || ''}
                         onChange={(e) => handleDoctorChange('notice', e.target.value)}
                         placeholder="e.g. Free glaucoma screening for the first 10 patients this week!"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-medium text-sm focus:outline-none focus:ring-2 focus:ring-primary"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 font-medium text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
                       />
                     </div>
 
@@ -850,7 +858,7 @@ export default function AdminPanelModal() {
                         <button
                           type="button"
                           onClick={handleAutoGenerateDoctorWa}
-                          className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1 shadow-xs transition-colors cursor-pointer"
+                          className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1 shadow-soft transition-colors cursor-pointer"
                         >
                           <span className="material-symbols-outlined text-[14px]">sync</span>
                           Auto-Generate from Schedule
@@ -860,7 +868,7 @@ export default function AdminPanelModal() {
                         rows={5}
                         value={decodeURIComponent(currentDoctor.whatsappMsg || '')}
                         onChange={(e) => handleDoctorChange('whatsappMsg', encodeURIComponent(e.target.value))}
-                        className="w-full p-3 rounded-lg border border-gray-300 font-mono text-xs focus:outline-none focus:ring-1 focus:ring-primary bg-white"
+                        className="w-full p-3 rounded-lg border border-gray-300 font-mono text-xs focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 bg-white"
                       />
                       <p className="text-[11px] text-gray-400 mt-1">
                         This text is automatically loaded when a visitor clicks "Book Appointment with {currentDoctor.name.split(' ')[1]}".
@@ -882,10 +890,10 @@ export default function AdminPanelModal() {
             {activeTab === 'gallery' && (
               <div className="space-y-6">
                 {/* Header card with stats & actions */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-gray-200 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-gray-200 shadow-soft">
                   <div>
                     <div className="flex items-center gap-2">
-                      <h3 className="font-bold text-gray-900 text-base">Gallery Photos Management</h3>
+                      <h3 className="font-bold text-ink text-base">Gallery Photos Management</h3>
                       <span className="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
                         {(gallery || []).length} Photos
                       </span>
@@ -926,14 +934,14 @@ export default function AdminPanelModal() {
 
                 {/* Toast feedback */}
                 {galleryToast && (
-                  <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold rounded-xl flex items-center gap-2 animate-fade-in shadow-xs">
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold rounded-xl flex items-center gap-2 animate-fade-in shadow-soft">
                     <span className="material-symbols-outlined text-[18px] text-emerald-600">check_circle</span>
                     <span>{galleryToast}</span>
                   </div>
                 )}
 
                 {/* Filter and Search Bar */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 sm:p-4 rounded-2xl border border-gray-200 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-3 sm:p-4 rounded-2xl border border-gray-200 shadow-soft">
                   {/* Tag Pills Filter */}
                   <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
                     {['All', 'Store', 'Eyewear'].map((tag) => {
@@ -948,8 +956,8 @@ export default function AdminPanelModal() {
                           onClick={() => setGalleryFilter(tag)}
                           className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
                             isActive
-                              ? 'bg-[#CC0000] text-white shadow-xs'
-                              : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-gray-900'
+                              ? 'bg-[#CC0000] text-white shadow-soft'
+                              : 'bg-gray-100 text-gray-600 hover:bg-gray-200 hover:text-ink'
                           }`}
                         >
                           <span>{tag}</span>
@@ -975,7 +983,7 @@ export default function AdminPanelModal() {
                       value={gallerySearch}
                       onChange={(e) => setGallerySearch(e.target.value)}
                       placeholder="Search photos by title..."
-                      className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent bg-gray-50/50"
+                      className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-gray-200 focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 bg-gray-50/50"
                     />
                     {gallerySearch && (
                       <button
@@ -1022,10 +1030,10 @@ export default function AdminPanelModal() {
                         return (
                           <div
                             key={itemId || idx}
-                            className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col group"
+                            className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-soft hover:shadow-md transition-all flex flex-col group"
                           >
                             {/* Photo Visual Preview */}
-                            <div className="relative aspect-[4/3] bg-gray-900 overflow-hidden">
+                            <div className="relative aspect-[4/3] bg-ink overflow-hidden">
                               <img
                                 src={item.img}
                                 alt={item.title}
@@ -1061,7 +1069,7 @@ export default function AdminPanelModal() {
                             {/* Details & Tag Switcher */}
                             <div className="p-3.5 flex flex-col justify-between flex-1 gap-3">
                               <div>
-                                <h4 className="text-xs font-bold text-gray-900 leading-snug line-clamp-2" title={item.title}>
+                                <h4 className="text-xs font-bold text-ink leading-snug line-clamp-2" title={item.title}>
                                   {item.title}
                                 </h4>
                                 {item.sub && (
@@ -1079,7 +1087,7 @@ export default function AdminPanelModal() {
                                 <select
                                   value={item.cat}
                                   onChange={(e) => handleChangePhotoTag(itemId, e.target.value)}
-                                  className={`text-xs font-bold rounded-lg px-2.5 py-1 border transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary ${
+                                  className={`text-xs font-bold rounded-lg px-2.5 py-1 border transition-all cursor-pointer focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 ${
                                     item.cat === 'Eyewear'
                                       ? 'bg-amber-50 text-amber-900 border-amber-300'
                                       : 'bg-red-50 text-red-900 border-red-300'
@@ -1104,13 +1112,13 @@ export default function AdminPanelModal() {
             {activeTab === 'settings' && (
               <div className="space-y-6 max-w-2xl mx-auto">
                 {/* Change Passcode Card */}
-                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs">
+                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-soft">
                   <div className="flex items-center gap-2.5 mb-4">
                     <span className="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
                       <span className="material-symbols-outlined text-[18px]">key</span>
                     </span>
                     <div>
-                      <h4 className="font-bold text-gray-900 text-sm">Change Admin Passcode</h4>
+                      <h4 className="font-bold text-ink text-sm">Change Admin Passcode</h4>
                       <p className="text-xs text-gray-500">Update the passcode required to access this portal.</p>
                     </div>
                   </div>
@@ -1123,7 +1131,7 @@ export default function AdminPanelModal() {
                         value={newPin}
                         onChange={(e) => setNewPin(e.target.value)}
                         placeholder="At least 4 characters"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-primary font-medium"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 font-medium"
                       />
                     </div>
                     <div>
@@ -1133,7 +1141,7 @@ export default function AdminPanelModal() {
                         value={confirmPin}
                         onChange={(e) => setConfirmPin(e.target.value)}
                         placeholder="Re-type new passcode"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-primary font-medium"
+                        className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10 font-medium"
                       />
                     </div>
 
@@ -1145,7 +1153,7 @@ export default function AdminPanelModal() {
 
                     <button
                       type="submit"
-                      className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/95 text-white font-bold text-xs shadow-xs cursor-pointer"
+                      className="px-5 py-2.5 rounded-xl bg-primary hover:bg-primary/95 text-white font-bold text-xs shadow-soft cursor-pointer"
                     >
                       Update Passcode
                     </button>
@@ -1153,13 +1161,13 @@ export default function AdminPanelModal() {
                 </div>
 
                 {/* Backup & Export Card */}
-                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-xs">
+                <div className="bg-white p-6 rounded-2xl border border-gray-200 shadow-soft">
                   <div className="flex items-center gap-2.5 mb-2">
                     <span className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
                       <span className="material-symbols-outlined text-[18px]">download</span>
                     </span>
                     <div>
-                      <h4 className="font-bold text-gray-900 text-sm">Backup Configuration</h4>
+                      <h4 className="font-bold text-ink text-sm">Backup Configuration</h4>
                       <p className="text-xs text-gray-500">Download current offers and doctor schedules as a JSON file.</p>
                     </div>
                   </div>
@@ -1176,7 +1184,7 @@ export default function AdminPanelModal() {
                 </div>
 
                 {/* Factory Reset */}
-                <div className="bg-red-50/50 p-6 rounded-2xl border border-red-200 shadow-xs">
+                <div className="bg-red-50/50 p-6 rounded-2xl border border-red-200 shadow-soft">
                   <div className="flex items-center gap-2.5 mb-2">
                     <span className="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center">
                       <span className="material-symbols-outlined text-[18px]">restart_alt</span>
@@ -1193,7 +1201,7 @@ export default function AdminPanelModal() {
                         alert('All data restored to factory defaults!');
                       }
                     }}
-                    className="mt-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
+                    className="mt-2 px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-soft transition-colors cursor-pointer"
                   >
                     Reset Everything to Factory Defaults
                   </button>
@@ -1206,10 +1214,10 @@ export default function AdminPanelModal() {
 
       {/* ── Sub-modal for Creating or Editing an Offer ── */}
       {(isCreatingOffer || editingOffer) && (
-        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fade-in">
-          <div className="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-gray-200 p-6 overflow-hidden max-h-[90vh] flex flex-col">
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+          <div className="w-full max-w-lg bg-white rounded-[1.75rem] shadow-lift border border-ink/[0.07] p-6 overflow-hidden max-h-[90vh] flex flex-col">
             <div className="flex items-center justify-between pb-4 border-b border-gray-100 mb-4">
-              <h3 className="font-bold text-gray-900 text-base">
+              <h3 className="font-bold text-ink text-base">
                 {isCreatingOffer ? 'Add New Promotional Offer' : 'Edit Promotional Offer'}
               </h3>
               <button
@@ -1234,7 +1242,7 @@ export default function AdminPanelModal() {
                   onChange={(e) => setOfferForm({ ...offerForm, title: e.target.value })}
                   placeholder="e.g. 🔥 Flat 30% OFF on All Eyeglasses"
                   required
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-medium focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
                 />
               </div>
 
@@ -1248,7 +1256,7 @@ export default function AdminPanelModal() {
                     value={offerForm.badge}
                     onChange={(e) => setOfferForm({ ...offerForm, badge: e.target.value })}
                     placeholder="e.g. LIMITED TIME, BOGO"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-medium focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
                   />
                 </div>
                 <div>
@@ -1260,7 +1268,7 @@ export default function AdminPanelModal() {
                     value={offerForm.validTill}
                     onChange={(e) => setOfferForm({ ...offerForm, validTill: e.target.value })}
                     placeholder="e.g. Valid till 30 Nov 2026"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-medium focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
                   />
                 </div>
               </div>
@@ -1275,7 +1283,7 @@ export default function AdminPanelModal() {
                   onChange={(e) => setOfferForm({ ...offerForm, description: e.target.value })}
                   placeholder="Describe discounts, included brands, or conditions..."
                   required
-                  className="w-full p-3 rounded-xl border border-gray-300 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full p-3 rounded-xl border border-gray-300 text-sm font-medium focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
                 />
               </div>
 
@@ -1288,7 +1296,7 @@ export default function AdminPanelModal() {
                   value={offerForm.whatsappMessage}
                   onChange={(e) => setOfferForm({ ...offerForm, whatsappMessage: e.target.value })}
                   placeholder="Leave empty to use automatic greeting template..."
-                  className="w-full p-3 rounded-xl border border-gray-300 font-mono text-xs focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="w-full p-3 rounded-xl border border-gray-300 font-mono text-xs focus:outline-none focus:border-primary focus:ring-4 focus:ring-primary/10"
                 />
               </div>
 
@@ -1318,7 +1326,7 @@ export default function AdminPanelModal() {
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-xl bg-primary text-white font-bold text-xs shadow-xs hover:bg-primary/95 cursor-pointer"
+                  className="px-5 py-2 rounded-xl bg-primary text-white font-bold text-xs shadow-soft hover:bg-primary/95 cursor-pointer"
                 >
                   {isCreatingOffer ? 'Create Offer' : 'Save Changes'}
                 </button>
@@ -1330,8 +1338,8 @@ export default function AdminPanelModal() {
 
       {/* ── Sub-modal for Uploading Gallery Photos ── */}
       {isUploadModalOpen && (
-        <div className="fixed inset-0 z-[115] flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-xs animate-fade-in">
-          <div className="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-gray-200 p-5 sm:p-6 overflow-hidden max-h-[92vh] flex flex-col">
+        <div className="fixed inset-0 z-[115] flex items-center justify-center p-3 sm:p-5 bg-black/70 backdrop-blur-sm animate-fade-in">
+          <div className="w-full max-w-2xl bg-white rounded-[1.75rem] shadow-lift border border-ink/[0.07] p-5 sm:p-6 overflow-hidden max-h-[92vh] flex flex-col">
             {/* Modal Header */}
             <div className="flex items-center justify-between pb-3.5 border-b border-gray-100 mb-4 flex-shrink-0">
               <div className="flex items-center gap-2.5">
@@ -1339,7 +1347,7 @@ export default function AdminPanelModal() {
                   <span className="material-symbols-outlined text-[20px]">add_photo_alternate</span>
                 </div>
                 <div>
-                  <h3 className="font-bold text-gray-900 text-base">Upload Gallery Photos</h3>
+                  <h3 className="font-bold text-ink text-base">Upload Gallery Photos</h3>
                   <p className="text-xs text-gray-500">Upload multiple photos and assign them to Store or Eyewear</p>
                 </div>
               </div>
@@ -1445,7 +1453,7 @@ export default function AdminPanelModal() {
                     {selectedUploadFiles.map((item) => (
                       <div
                         key={item.id}
-                        className="flex items-center gap-3 p-2.5 rounded-xl border border-gray-200 bg-white shadow-xs relative group"
+                        className="flex items-center gap-3 p-2.5 rounded-xl border border-gray-200 bg-white shadow-soft relative group"
                       >
                         <img
                           src={item.previewUrl}

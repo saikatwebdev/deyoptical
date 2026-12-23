@@ -1,6 +1,7 @@
 import React, { memo } from 'react';
 import { useAdminData } from '../context/AdminDataContext.jsx';
 import Link from './Link.jsx';
+import WhatsAppIcon from './WhatsAppIcon.jsx';
 import { NAV_HREF } from '../seo.js';
 import { responsiveImage } from '../utils/images.js';
 
@@ -12,6 +13,9 @@ const QUICK_LINKS = [
   { label: 'Book Appointment', target: 'booking' },
   { label: 'Lens & Eyewear', target: 'lenses' },
 ];
+
+const WHATSAPP_URL =
+  'https://wa.me/917551808245?text=Hello%20Dey%20Optical%20(Beliatore)%2C%20I%20would%20like%20to%20enquire%20about%20your%20services%20and%20doctor%20appointments.';
 
 function FooterComponent({ scrollTo, navigate }) {
   const { openAdmin } = useAdminData();
@@ -39,56 +43,59 @@ function FooterComponent({ scrollTo, navigate }) {
   };
 
   return (
-    <footer className="bg-on-background text-inverse-on-surface">
-      {/* Top section */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+    // Bottom padding on phones keeps the last row clear of the fixed bottom bar.
+    <footer className="on-dark relative overflow-hidden bg-ink pb-[calc(4rem_+_env(safe-area-inset-bottom))] text-white md:pb-0">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{ backgroundImage: 'radial-gradient(70% 50% at 100% 0%, rgba(204,0,0,0.22) 0%, rgba(204,0,0,0) 70%)' }}
+      />
+
+      <div className="page-x relative py-14 sm:py-16">
+        <div className="grid grid-cols-1 gap-12 md:grid-cols-12 md:gap-10">
           {/* Brand */}
-          <div>
-            <Link to="/" onNavigate={() => handleLinkClick('home')} aria-label="Dey Optical home" className="flex items-center gap-3 mb-5 group focus:outline-none cursor-pointer text-left">
-              <div className="bg-white rounded-2xl p-2 sm:p-2.5 shadow-md border border-white/20 inline-flex items-center group-hover:shadow-lg transition-all duration-200 group-hover:scale-105">
+          <div className="md:col-span-5">
+            <Link
+              to="/"
+              onNavigate={() => handleLinkClick('home')}
+              aria-label="Dey Optical home"
+              className="group mb-6 inline-flex items-center gap-3 rounded-2xl"
+            >
+              <span className="inline-flex items-center rounded-2xl bg-white p-2 shadow-soft transition-transform duration-200 group-hover:scale-105">
                 <img
                   {...responsiveImage('images/other/newlogo.png', '44px')}
                   alt="Dey Optical logo"
-                  className="h-9 sm:h-11 w-auto object-contain"
+                  className="h-10 w-auto object-contain"
                   loading="lazy"
                   decoding="async"
                 />
-              </div>
-              <div>
-                <div className="text-[12px] font-bold uppercase tracking-wider text-[#FFFF00]">Beliatore Chamber</div>
-                <div className="text-[11px] text-white/60">Bankura, West Bengal</div>
-              </div>
+              </span>
+              <span>
+                <span className="block text-[12px] font-bold uppercase tracking-[0.14em] text-[#FFFF00]">Beliatore Chamber</span>
+                <span className="block text-[13px] text-white/60">Bankura, West Bengal</span>
+              </span>
             </Link>
-            <p className="text-[14px] text-white/60 leading-relaxed mb-5">
-              Beliatore's premier optometric centre combining clinical precision with boutique eyewear. Chamber consultations by Dr. Soumen Dandapath &amp; Optom. Apurbo Kumar Patra.
+            <p className="mb-7 max-w-sm text-[15px] leading-relaxed text-white/65">
+              Eye testing and boutique eyewear in Beliatore. Chamber consultations by Dr. Soumen Dandapath &amp; Optom. Apurbo Kumar Patra.
             </p>
-            <a
-              href="https://wa.me/917551808245?text=Hello%20Dey%20Optical%20(Beliatore)%2C%20I%20would%20like%20to%20enquire%20about%20your%20services%20and%20doctor%20appointments."
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl font-bold text-[14px] transition-all duration-200 hover:scale-105 active:scale-95"
-              style={{ background: '#25D366', color: '#fff' }}
-            >
-              <svg viewBox="0 0 32 32" width="18" height="18" fill="white" xmlns="http://www.w3.org/2000/svg">
-                <path d="M16.004 2.667C8.637 2.667 2.667 8.636 2.667 16c0 2.344.636 4.627 1.844 6.627L2.667 29.333l6.906-1.812A13.26 13.26 0 0016.004 29.333C23.37 29.333 29.333 23.364 29.333 16S23.37 2.667 16.004 2.667zm-3.063 7.6c-.197 0-.518.074-.79.37-.272.296-1.04 1.016-1.04 2.477s1.065 2.873 1.213 3.07c.148.197 2.07 3.248 5.07 4.428 2.49.983 3.002.787 3.542.737.54-.049 1.74-.712 1.986-1.4.247-.687.247-1.276.173-1.4-.074-.123-.272-.197-.567-.345-.296-.148-1.74-.857-2.012-.955-.271-.099-.468-.148-.665.148-.196.296-.762.955-.934 1.153-.173.197-.345.222-.64.074-.296-.148-1.248-.46-2.378-1.467-.879-.783-1.472-1.75-1.645-2.047-.172-.296-.018-.456.13-.603.133-.133.296-.345.444-.518.148-.173.197-.296.296-.493.099-.197.049-.37-.025-.518-.074-.148-.657-1.618-.912-2.21-.24-.577-.487-.498-.665-.507-.173-.007-.37-.01-.567-.01z" />
-              </svg>
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="btn btn-whatsapp btn-sm">
+              <WhatsAppIcon size={18} />
               Chat on WhatsApp
             </a>
           </div>
 
           {/* Quick Links */}
-          <div>
-            <h2 className="text-[14px] font-bold text-white tracking-widest uppercase mb-5">Quick Links</h2>
-            <ul className="space-y-3">
+          <div className="md:col-span-3">
+            <h2 className="mb-5 text-[12px] font-semibold uppercase tracking-[0.16em] text-white/50">Quick Links</h2>
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-1 md:grid-cols-1">
               {QUICK_LINKS.map((link) => (
                 <li key={link.target}>
                   <Link
                     to={NAV_HREF[link.target]}
                     onNavigate={() => handleLinkClick(link.target)}
-                    className="text-[14px] text-white/60 hover:text-[#FFFF00] transition-colors duration-200 flex items-center gap-2 group cursor-pointer"
+                    className="group inline-flex min-h-[40px] items-center gap-2 text-[15px] text-white/75 transition-colors duration-200 hover:text-white"
                   >
-                    <span className="w-1.5 h-1.5 rounded-full bg-[#FFFF00]/40 group-hover:bg-[#FFFF00] transition-colors duration-200" />
+                    <span className="h-1 w-1 rounded-full bg-[#FFFF00]/50 transition-all duration-200 group-hover:w-3 group-hover:bg-[#FFFF00]" />
                     {link.label}
                   </Link>
                 </li>
@@ -97,31 +104,37 @@ function FooterComponent({ scrollTo, navigate }) {
           </div>
 
           {/* Contact */}
-          <div>
-            <h2 className="text-[14px] font-bold text-white tracking-widest uppercase mb-5">Contact &amp; Hours</h2>
-            <address className="space-y-4 not-italic">
-              <div className="flex items-start gap-3">
-                <span className="material-symbols-outlined text-[#FFFF00] text-[20px] mt-0.5" style={{ fontVariationSettings: "'FILL' 1" }}>location_on</span>
+          <div className="md:col-span-4">
+            <h2 className="mb-5 text-[12px] font-semibold uppercase tracking-[0.16em] text-white/50">Contact &amp; Hours</h2>
+            <address className="space-y-5 not-italic">
+              <div className="flex items-start gap-3.5">
+                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/[0.07] text-[#FFFF00]">
+                  <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>location_on</span>
+                </span>
                 <div>
-                  <div className="text-[14px] text-white/90 font-semibold">Dey Optical, Beliatore</div>
-                  <div className="text-[13px] text-white/60 mt-0.5">Super Market Stall No-15 (Near Panchayat), Beliatore, Bankura</div>
+                  <div className="text-[15px] font-semibold text-white">Dey Optical, Beliatore</div>
+                  <div className="mt-0.5 text-[14px] leading-relaxed text-white/60">Super Market Stall No-15 (Near Panchayat), Beliatore, Bankura</div>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
-                <span className="material-symbols-outlined text-[#FFFF00] text-[20px] mt-0.5" style={{ fontVariationSettings: "'FILL' 1" }}>schedule</span>
-                <div className="text-[13px] text-white/60 space-y-0.5">
-                  <div><span className="text-white/80">Store:</span> Mon – Sat: 10:00 AM – 8:00 PM | Sun: 10:30 AM – 3:00 PM</div>
-                  <div><span className="text-[#FFFF00] font-medium">Chambers:</span> Sunday (11:30 AM - 1 PM) &bull; Thursday (9:30 AM - 11 AM)</div>
+              <div className="flex items-start gap-3.5">
+                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/[0.07] text-[#FFFF00]">
+                  <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>schedule</span>
+                </span>
+                <div className="space-y-1.5 text-[14px] leading-relaxed text-white/60">
+                  <div><span className="font-medium text-white/85">Store:</span> Mon – Sat: 10:00 AM – 8:00 PM | Sun: 10:30 AM – 3:00 PM</div>
+                  <div><span className="font-medium text-[#FFFF00]">Chambers:</span> Sunday (11:30 AM - 1 PM) &bull; Thursday (9:30 AM - 11 AM)</div>
                 </div>
               </div>
-              <div className="flex items-center gap-3">
-                <span className="material-symbols-outlined text-[#FFFF00] text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>call</span>
-                <div className="flex flex-wrap gap-x-3 text-[14px]">
-                  <a href="tel:+917551808245" className="text-white/80 hover:text-[#FFFF00] transition-colors duration-200 font-medium">
+              <div className="flex items-center gap-3.5">
+                <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-white/[0.07] text-[#FFFF00]">
+                  <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>call</span>
+                </span>
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
+                  <a href="tel:+917551808245" className="inline-flex min-h-[40px] items-center font-semibold text-white transition-colors duration-200 hover:text-[#FFFF00]">
                     7551808245
                   </a>
-                  <span className="text-white/40">/</span>
-                  <a href="tel:+919434438460" className="text-white/80 hover:text-[#FFFF00] transition-colors duration-200 font-medium">
+                  <span className="text-white/30" aria-hidden="true">/</span>
+                  <a href="tel:+919434438460" className="inline-flex min-h-[40px] items-center font-semibold text-white transition-colors duration-200 hover:text-[#FFFF00]">
                     9434438460
                   </a>
                 </div>
@@ -132,30 +145,30 @@ function FooterComponent({ scrollTo, navigate }) {
       </div>
 
       {/* Bottom bar */}
-      <div className="border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-[13px]">
-          <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2 text-white/50 text-center sm:text-left">
+      {/* Right gutter keeps the fixed WhatsApp / Offers buttons off this row at the end of the page */}
+      <div className="relative border-t border-white/[0.08] pr-[4.75rem] md:pr-[5.5rem] xl:pr-0">
+        <div className="page-x flex flex-col items-start justify-between gap-2 py-5 text-[13px] lg:flex-row lg:items-center">
+          <div className="flex flex-col gap-1 text-white/50 lg:flex-row lg:gap-2">
             <span suppressHydrationWarning>© {year} Dey Optical. All rights reserved.</span>
-            <span className="hidden sm:inline text-white/20">•</span>
+            <span className="hidden text-white/20 lg:inline" aria-hidden="true">•</span>
             <span>
               Designed &amp; Developed by{' '}
-              <span className="text-white/90 font-semibold hover:text-[#FFFF00] transition-colors">
-                Saikat Tunga
-              </span>
+              <span className="font-semibold text-white/85">Saikat Tunga</span>
             </span>
           </div>
-          <div className="flex items-center gap-4 text-white/40 flex-wrap justify-center">
+          <div className="-ml-2 flex flex-wrap items-center gap-x-3 text-white/50 lg:ml-0">
             <button
+              type="button"
               onClick={openAdmin}
-              className="flex items-center gap-1.5 text-white/40 hover:text-white transition-colors duration-200 cursor-pointer text-xs"
+              className="inline-flex min-h-[44px] cursor-pointer items-center gap-1.5 rounded-full px-2 text-[13px] text-white/50 transition-colors duration-200 hover:text-white"
               title="Website Owner &amp; Admin Portal"
             >
-              <span className="material-symbols-outlined text-[15px]">lock</span>
+              <span className="material-symbols-outlined text-[16px]">lock</span>
               <span>Owner Portal</span>
             </button>
-            <span className="text-white/20">•</span>
-            <div className="flex items-center gap-1.5 text-xs">
-              <span className="material-symbols-outlined text-[#CC0000] text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>favorite</span>
+            <span className="hidden text-white/20 lg:inline" aria-hidden="true">•</span>
+            <div className="flex items-center gap-1.5 text-[13px]">
+              <span className="material-symbols-outlined text-[16px] text-[#FF4D4D]" style={{ fontVariationSettings: "'FILL' 1" }}>favorite</span>
               Crafted with care in Bankura
             </div>
           </div>

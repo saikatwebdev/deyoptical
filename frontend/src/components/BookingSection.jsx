@@ -1,6 +1,7 @@
 import React, { useState, useRef, useCallback, memo } from 'react';
 import { animateFadeUp } from '../utils/animations.js';
 import { responsiveImage } from '../utils/images.js';
+import WhatsAppIcon from './WhatsAppIcon.jsx';
 
 const SERVICES = [
   'Comprehensive Computerized Eye Examination',
@@ -19,6 +20,19 @@ const TIME_SLOTS = [
   'Evening (4:30 PM – 6:30 PM)',
   'Late Evening (6:30 PM – 8:00 PM)',
 ];
+
+/** Icon + title row used in the contact card. */
+const InfoRow = ({ icon, title, children }) => (
+  <div className="flex items-start gap-3.5">
+    <span className="icon-tile h-10 w-10 rounded-xl">
+      <span className="material-symbols-outlined text-[20px]">{icon}</span>
+    </span>
+    <div className="min-w-0 flex-1">
+      <div className="text-[15px] font-semibold text-ink">{title}</div>
+      {children}
+    </div>
+  </div>
+);
 
 function BookingSectionComponent() {
   const [form, setForm] = useState({
@@ -80,163 +94,119 @@ function BookingSectionComponent() {
     return d.toISOString().split('T')[0];
   };
 
-  const inputClass = (field) =>
-    `w-full px-4 py-3 rounded-xl border ${errors[field] ? 'border-error bg-error-container/20' : 'border-outline-variant bg-surface'
-    } text-on-surface text-[14px] focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary transition-all duration-200 placeholder:text-outline`;
+  const inputClass = (field) => `field ${errors[field] ? 'field-invalid' : ''}`;
 
   return (
     <div className="relative">
-      {/* 2-Column Responsive Layout: Contact & Address Card + Form */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 lg:gap-10 items-start">
+      {/* Form first on phones; contact card beside it from lg up */}
+      <div className="grid grid-cols-1 items-start gap-6 sm:gap-8 lg:grid-cols-12 lg:gap-10">
 
-          {/* ── Left Column: Contact, Chamber & Address Card (lg: 5 cols) ── */}
-          <div data-animate="fade-up" className="lg:col-span-5 order-2 lg:order-1">
-            <div className="bg-surface-container-low rounded-3xl p-6 sm:p-8 border border-outline-variant/30 shadow-md">
-
-              {/* Clinic Brand Header */}
-              <div className="flex items-center gap-3.5 pb-6 border-b border-outline-variant/30">
-                <div className="bg-white rounded-2xl p-2 shadow-xs border border-outline-variant/30 flex items-center justify-center flex-shrink-0">
+          {/* ── Contact, chamber & address card ── */}
+          <div data-animate="fade-up" className="order-2 lg:order-1 lg:col-span-5">
+            <div className="card p-5 sm:p-7">
+              {/* Clinic header */}
+              <div className="flex items-center gap-3.5 border-b border-ink/[0.07] pb-5">
+                <span className="flex flex-shrink-0 items-center justify-center rounded-2xl bg-white p-2 shadow-soft ring-1 ring-ink/[0.06]">
                   <img
                     {...responsiveImage('images/other/newlogo.png', '44px')}
                     alt="Dey Optical logo"
-                    className="h-10 sm:h-11 w-auto object-contain"
+                    className="h-10 w-auto object-contain"
                     loading="lazy"
                     decoding="async"
                   />
-                </div>
+                </span>
                 <div>
-                  <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-primary">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
+                    <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" />
                     Official Chamber &amp; Store
                   </div>
-                  <h3 className="text-[20px] font-bold text-on-surface leading-tight mt-0.5">
-                    Dey Optical, Beliatore
-                  </h3>
-                  <p className="text-[12px] text-secondary">Precision Eye Care &amp; Boutique Eyewear</p>
+                  <h3 className="mt-0.5 text-[19px] font-bold leading-tight text-ink">Dey Optical, Beliatore</h3>
+                  <p className="text-[13px] text-ink/60">Precision Eye Care &amp; Boutique Eyewear</p>
                 </div>
               </div>
 
-              {/* Address & Direction */}
-              <div className="py-5 space-y-4 text-[14px] border-b border-outline-variant/30">
-                <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="material-symbols-outlined text-[19px]">location_on</span>
-                  </div>
-                  <div className="flex-1">
-                    <div className="font-semibold text-on-surface text-[14px]">Clinic Address</div>
-                    <p className="text-secondary text-[13px] leading-relaxed mt-0.5">
-                      Super Market Stall No-15 (Near Panchayat),<br />
-                      Beliatore, Bankura, West Bengal – 722203
-                    </p>
-                    <a
-                      href="https://maps.google.com/?q=Dey+Optical+Beliatore+Bankura"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[12px] font-bold text-primary hover:underline mt-1.5"
-                    >
-                      <span>View on Google Maps</span>
-                      <span className="material-symbols-outlined text-[14px]">open_in_new</span>
-                    </a>
-                  </div>
-                </div>
+              <div className="space-y-5 border-b border-ink/[0.07] py-5">
+                <InfoRow icon="location_on" title="Clinic Address">
+                  <p className="mt-0.5 text-[14px] leading-relaxed text-ink/65">
+                    Super Market Stall No-15 (Near Panchayat),<br />
+                    Beliatore, Bankura, West Bengal – 722203
+                  </p>
+                  <a
+                    href="https://maps.google.com/?q=Dey+Optical+Beliatore+Bankura"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-1 inline-flex min-h-[36px] items-center gap-1 text-[13.5px] font-bold text-primary hover:underline"
+                  >
+                    <span>View on Google Maps</span>
+                    <span className="material-symbols-outlined text-[16px]">open_in_new</span>
+                  </a>
+                </InfoRow>
 
-                {/* In-Store Optical Services */}
-                <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="material-symbols-outlined text-[19px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                      visibility
-                    </span>
-                  </div>
-                  <div className="flex-1">
-                    <div className="font-semibold text-on-surface text-[14px]">Optical &amp; Store Services</div>
-                    <div className="mt-1 space-y-1.5 text-[12px]">
-                      <div className="bg-white/80 rounded-lg p-2 border border-outline-variant/20">
-                        <span className="font-bold text-primary block">Computerized Eye Testing</span>
-                        <span className="text-secondary">Precision auto-refractometer vision check &amp; trial session</span>
-                      </div>
-                      <div className="bg-white/80 rounded-lg p-2 border border-outline-variant/20">
-                        <span className="font-bold text-primary block">Boutique Eyewear &amp; Lenses</span>
-                        <span className="text-secondary">Digital progressive, blue-cut defense &amp; custom fitting</span>
-                      </div>
+                <InfoRow icon="visibility" title="Optical & Store Services">
+                  <div className="mt-2 space-y-2">
+                    <div className="rounded-2xl bg-mist p-3">
+                      <span className="block text-[13.5px] font-bold text-ink">Computerized Eye Testing</span>
+                      <span className="text-[13px] text-ink/65">Precision auto-refractometer vision check &amp; trial session</span>
+                    </div>
+                    <div className="rounded-2xl bg-mist p-3">
+                      <span className="block text-[13.5px] font-bold text-ink">Boutique Eyewear &amp; Lenses</span>
+                      <span className="text-[13px] text-ink/65">Digital progressive, blue-cut defense &amp; custom fitting</span>
                     </div>
                   </div>
-                </div>
+                </InfoRow>
 
-                {/* Store Hours */}
-                <div className="flex items-start gap-3">
-                  <div className="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <span className="material-symbols-outlined text-[19px]">schedule</span>
+                <InfoRow icon="schedule" title="Opening Hours">
+                  <div className="mt-0.5 space-y-0.5 text-[14px] text-ink/65">
+                    <div><strong className="font-semibold text-ink">Mon – Sat:</strong> 10:00 AM – 8:00 PM</div>
+                    <div><strong className="font-semibold text-ink">Sunday:</strong> 10:30 AM – 3:00 PM</div>
                   </div>
-                  <div className="flex-1">
-                    <div className="font-semibold text-on-surface text-[14px]">Opening Hours</div>
-                    <div className="text-[13px] text-secondary mt-0.5 space-y-0.5">
-                      <div><strong className="text-on-surface font-medium">Mon – Sat:</strong> 10:00 AM – 8:00 PM</div>
-                      <div><strong className="text-on-surface font-medium">Sunday:</strong> 10:30 AM – 3:00 PM</div>
-                    </div>
-                  </div>
-                </div>
+                </InfoRow>
               </div>
 
-              {/* Instant Call & WhatsApp Desk */}
+              {/* Call & WhatsApp */}
               <div className="pt-5">
-                <div className="text-[12px] font-bold text-on-surface uppercase tracking-wider mb-3">
+                <div className="mb-3 text-[12px] font-semibold uppercase tracking-[0.14em] text-ink/55">
                   Direct Phone Enquiries:
                 </div>
-                <div className="grid grid-cols-2 gap-3 mb-3">
-                  <a
-                    href="tel:+917551808245"
-                    className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white hover:bg-primary hover:text-white text-on-surface border border-outline-variant/40 font-bold text-[13px] transition-all duration-200 active:scale-95 shadow-xs"
-                  >
-                    <span className="material-symbols-outlined text-primary group-hover:text-white text-[16px]">call</span>
+                <div className="mb-3 grid grid-cols-2 gap-2.5">
+                  <a href="tel:+917551808245" className="btn btn-light btn-sm px-3">
+                    <span className="material-symbols-outlined text-[17px] text-primary">call</span>
                     <span>7551808245</span>
                   </a>
-                  <a
-                    href="tel:+919434438460"
-                    className="flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-white hover:bg-primary hover:text-white text-on-surface border border-outline-variant/40 font-bold text-[13px] transition-all duration-200 active:scale-95 shadow-xs"
-                  >
-                    <span className="material-symbols-outlined text-primary group-hover:text-white text-[16px]">call</span>
+                  <a href="tel:+919434438460" className="btn btn-light btn-sm px-3">
+                    <span className="material-symbols-outlined text-[17px] text-primary">call</span>
                     <span>9434438460</span>
                   </a>
                 </div>
-
                 <a
                   href="https://wa.me/917551808245?text=Hello%20Dey%20Optical%20(Beliatore)%2C%20I%20would%20like%20to%20enquire%20about%20your%20eye%20testing%20services%20and%20eyewear."
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl font-bold text-[14px] text-white transition-all duration-200 hover:opacity-95 active:scale-95 shadow-xs"
-                  style={{ background: '#25D366' }}
+                  className="btn btn-whatsapp w-full"
                 >
-                  <svg viewBox="0 0 32 32" width="18" height="18" fill="white" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M16.004 2.667C8.637 2.667 2.667 8.636 2.667 16c0 2.344.636 4.627 1.844 6.627L2.667 29.333l6.906-1.812A13.26 13.26 0 0016.004 29.333C23.37 29.333 29.333 23.364 29.333 16S23.37 2.667 16.004 2.667zm-3.063 7.6c-.197 0-.518.074-.79.37-.272.296-1.04 1.016-1.04 2.477s1.065 2.873 1.213 3.07c.148.197 2.07 3.248 5.07 4.428 2.49.983 3.002.787 3.542.737.54-.049 1.74-.712 1.986-1.4.247-.687.247-1.276.173-1.4-.074-.123-.272-.197-.567-.345-.296-.148-1.74-.857-2.012-.955-.271-.099-.468-.148-.665.148-.196.296-.762.955-.934 1.153-.173.197-.345.222-.64.074-.296-.148-1.248-.46-2.378-1.467-.879-.783-1.472-1.75-1.645-2.047-.172-.296-.018-.456.13-.603.133-.133.296-.345.444-.518.148-.173.197-.296.296-.493.099-.197.049-.37-.025-.518-.074-.148-.657-1.618-.912-2.21-.24-.577-.487-.498-.665-.507-.173-.007-.37-.01-.567-.01z" />
-                  </svg>
+                  <WhatsAppIcon size={18} />
                   <span>Quick WhatsApp Enquiry</span>
                 </a>
               </div>
             </div>
           </div>
 
-          {/* ── Right Column: Booking Form Card (lg: 7 cols) ── */}
-          <div data-animate="fade-up" className="lg:col-span-7 order-1 lg:order-2">
+          {/* ── Booking form ── */}
+          <div data-animate="fade-up" className="order-1 lg:order-2 lg:col-span-7">
             {submitted ? (
-              <div
-                ref={successRef}
-                className="opacity-0 bg-primary/5 border-2 border-primary/20 rounded-3xl p-8 sm:p-10 text-center shadow-lg"
-              >
-                <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-primary/15 flex items-center justify-center mx-auto mb-4">
-                  <span
-                    className="material-symbols-outlined text-primary text-[36px] sm:text-[44px]"
-                    style={{ fontVariationSettings: "'FILL' 1" }}
-                  >
+              <div ref={successRef} className="card p-7 text-center opacity-0 sm:p-10">
+                <span className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 sm:h-20 sm:w-20">
+                  <span className="material-symbols-outlined text-[38px] sm:text-[44px]" style={{ fontVariationSettings: "'FILL' 1" }}>
                     check_circle
                   </span>
-                </div>
-                <h3 className="text-[22px] sm:text-[26px] font-bold text-on-surface mb-2">Booking Request Sent!</h3>
-                <p className="text-on-surface-variant text-[14px] sm:text-[15px] mb-6 max-w-md mx-auto">
-                  Your appointment details have been prepared for WhatsApp. We will confirm your preferred slot promptly!
+                </span>
+                <h3 className="mb-2 text-[24px] font-bold tracking-[-0.01em] text-ink sm:text-[28px]">Booking Request Ready!</h3>
+                <p className="mx-auto mb-7 max-w-md text-[15px] leading-relaxed text-ink/65">
+                  Your appointment details are ready in WhatsApp. Send the message there and we will confirm your preferred slot promptly.
                 </p>
 
-                <div className="bg-white rounded-2xl p-5 text-left space-y-2.5 mb-7 shadow-xs border border-outline-variant/30 max-w-md mx-auto">
-                  <div className="text-[12px] text-secondary font-bold uppercase tracking-wider mb-2">
+                <div className="mx-auto mb-7 max-w-md space-y-3 rounded-[1.5rem] bg-mist p-5 text-left">
+                  <div className="mb-1 text-[12px] font-semibold uppercase tracking-[0.14em] text-ink/55">
                     Booking Summary
                   </div>
                   {[
@@ -246,92 +216,86 @@ function BookingSectionComponent() {
                     { icon: 'calendar_month', label: 'Date', val: form.date },
                     { icon: 'schedule', label: 'Time', val: form.timeSlot },
                   ].map((row) => (
-                    <div key={row.label} className="flex items-start gap-2.5 text-[13px] sm:text-[14px]">
-                      <span className="material-symbols-outlined text-primary text-[17px] mt-0.5 flex-shrink-0">
-                        {row.icon}
-                      </span>
-                      <span className="text-secondary w-20 flex-shrink-0">{row.label}:</span>
-                      <span className="font-semibold text-on-surface break-words flex-1">{row.val}</span>
+                    <div key={row.label} className="flex items-start gap-2.5 text-[14px]">
+                      <span className="material-symbols-outlined mt-0.5 text-[18px] text-primary">{row.icon}</span>
+                      <span className="w-16 flex-shrink-0 text-ink/60">{row.label}:</span>
+                      <span className="flex-1 break-words font-semibold text-ink">{row.val}</span>
                     </div>
                   ))}
                   {form.notes && (
-                    <div className="flex items-start gap-2.5 text-[13px] pt-1 border-t border-outline-variant/20">
-                      <span className="material-symbols-outlined text-primary text-[17px] mt-0.5 flex-shrink-0">notes</span>
-                      <span className="text-secondary w-20 flex-shrink-0">Notes:</span>
-                      <span className="text-on-surface italic break-words flex-1">{form.notes}</span>
+                    <div className="flex items-start gap-2.5 border-t border-ink/[0.07] pt-3 text-[14px]">
+                      <span className="material-symbols-outlined mt-0.5 text-[18px] text-primary">notes</span>
+                      <span className="w-16 flex-shrink-0 text-ink/60">Notes:</span>
+                      <span className="flex-1 break-words italic text-ink">{form.notes}</span>
                     </div>
                   )}
                 </div>
 
-                <button
-                  onClick={resetForm}
-                  className="px-6 py-3 bg-[#CC0000] text-white rounded-xl font-bold text-[14px] sm:text-[15px] hover:bg-[#DC143C] active:scale-95 transition-all duration-200 cursor-pointer shadow-md"
-                >
+                <button type="button" onClick={resetForm} className="btn btn-primary">
                   Book Another Appointment
                 </button>
               </div>
             ) : (
-              <form
-                onSubmit={handleSubmit}
-                className="bg-surface-container-low rounded-3xl p-6 sm:p-8 md:p-9 shadow-lg border border-outline-variant/25 space-y-4 sm:space-y-5"
-              >
-                <div>
-                  <h3 className="text-[20px] sm:text-[22px] font-bold text-on-surface flex items-center gap-2">
-                    <span
-                      className="material-symbols-outlined text-primary text-[22px] sm:text-[24px]"
-                      style={{ fontVariationSettings: "'FILL' 1" }}
-                    >
-                      storefront
-                    </span>
-                    <span>Shop &amp; Clinic Appointment</span>
-                  </h3>
-                  <p className="text-[13px] sm:text-[14px] text-secondary mt-1">
-                    Reserve your slot for computerized vision checkup, contact lens session, or frame trial.
-                  </p>
+              <form onSubmit={handleSubmit} noValidate className="card space-y-5 p-5 sm:p-8 md:p-9">
+                <div className="flex items-start gap-3.5">
+                  <span className="icon-tile">
+                    <span className="material-symbols-outlined text-[23px]" style={{ fontVariationSettings: "'FILL' 1" }}>storefront</span>
+                  </span>
+                  <div>
+                    <h3 className="text-[20px] font-bold tracking-[-0.01em] text-ink sm:text-[22px]">Shop &amp; Clinic Appointment</h3>
+                    <p className="mt-1 text-[14px] leading-relaxed text-ink/65">
+                      Reserve your slot for computerized vision checkup, contact lens session, or frame trial.
+                    </p>
+                  </div>
                 </div>
 
                 {/* Name */}
                 <div>
-                  <label className="block text-[13px] font-semibold text-on-surface mb-1.5">
+                  <label htmlFor="bk-name" className="field-label">
                     Full Name <span className="text-error">*</span>
                   </label>
-                  <div className="relative">
-                    <input
-                      type="text"
-                      autoComplete="name"
-                      value={form.name}
-                      onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                      placeholder="e.g. Subir Mukherjee"
-                      className={inputClass('name')}
-                    />
-                  </div>
-                  {errors.name && <p className="text-error text-[12px] mt-1 font-medium">{errors.name}</p>}
+                  <input
+                    id="bk-name"
+                    type="text"
+                    autoComplete="name"
+                    value={form.name}
+                    onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                    placeholder="e.g. Subir Mukherjee"
+                    aria-invalid={!!errors.name}
+                    className={inputClass('name')}
+                  />
+                  {errors.name && <p className="field-error">{errors.name}</p>}
                 </div>
 
                 {/* Phone */}
                 <div>
-                  <label className="block text-[13px] font-semibold text-on-surface mb-1.5">
+                  <label htmlFor="bk-phone" className="field-label">
                     Phone / WhatsApp Number <span className="text-error">*</span>
                   </label>
                   <input
+                    id="bk-phone"
                     type="tel"
+                    inputMode="tel"
                     autoComplete="tel"
                     value={form.phone}
                     onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
                     placeholder="e.g. 98300 XXXXX"
+                    aria-invalid={!!errors.phone}
                     className={inputClass('phone')}
                   />
-                  {errors.phone && <p className="text-error text-[12px] mt-1 font-medium">{errors.phone}</p>}
+                  {errors.phone && <p className="field-error">{errors.phone}</p>}
                 </div>
 
-                {/* Service Selection */}
+                {/* Service */}
                 <div>
-                  <label className="block text-[13px] font-semibold text-on-surface mb-1.5">
+                  <label htmlFor="bk-service" className="field-label">
                     Select In-Store Service <span className="text-error">*</span>
                   </label>
                   <select
+                    id="bk-service"
                     value={form.service}
                     onChange={(e) => setForm((f) => ({ ...f, service: e.target.value }))}
+                    aria-invalid={!!errors.service}
                     className={`${inputClass('service')} cursor-pointer`}
                   >
                     <option value="">-- Choose an eye care service --</option>
@@ -341,32 +305,36 @@ function BookingSectionComponent() {
                       </option>
                     ))}
                   </select>
-                  {errors.service && <p className="text-error text-[12px] mt-1 font-medium">{errors.service}</p>}
+                  {errors.service && <p className="field-error">{errors.service}</p>}
                 </div>
 
-                {/* Date & Time Slot - Responsive Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {/* Date & time */}
+                <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 sm:gap-4">
                   <div>
-                    <label className="block text-[13px] font-semibold text-on-surface mb-1.5">
+                    <label htmlFor="bk-date" className="field-label">
                       Preferred Date <span className="text-error">*</span>
                     </label>
                     <input
+                      id="bk-date"
                       type="date"
                       value={form.date}
                       min={getTodayDate()}
                       onChange={(e) => setForm((f) => ({ ...f, date: e.target.value }))}
+                      aria-invalid={!!errors.date}
                       className={`${inputClass('date')} cursor-pointer`}
                     />
-                    {errors.date && <p className="text-error text-[12px] mt-1 font-medium">{errors.date}</p>}
+                    {errors.date && <p className="field-error">{errors.date}</p>}
                   </div>
 
                   <div>
-                    <label className="block text-[13px] font-semibold text-on-surface mb-1.5">
+                    <label htmlFor="bk-slot" className="field-label">
                       Preferred Time Slot <span className="text-error">*</span>
                     </label>
                     <select
+                      id="bk-slot"
                       value={form.timeSlot}
                       onChange={(e) => setForm((f) => ({ ...f, timeSlot: e.target.value }))}
+                      aria-invalid={!!errors.timeSlot}
                       className={`${inputClass('timeSlot')} cursor-pointer`}
                     >
                       <option value="">-- Select time slot --</option>
@@ -376,17 +344,18 @@ function BookingSectionComponent() {
                         </option>
                       ))}
                     </select>
-                    {errors.timeSlot && <p className="text-error text-[12px] mt-1 font-medium">{errors.timeSlot}</p>}
+                    {errors.timeSlot && <p className="field-error">{errors.timeSlot}</p>}
                   </div>
                 </div>
 
                 {/* Notes */}
                 <div>
-                  <label className="block text-[13px] font-semibold text-on-surface mb-1.5">
-                    Specific Symptoms / Notes <span className="text-secondary font-normal">(Optional)</span>
+                  <label htmlFor="bk-notes" className="field-label">
+                    Specific Symptoms / Notes <span className="font-normal text-ink/50">(Optional)</span>
                   </label>
                   <textarea
-                    rows={2}
+                    id="bk-notes"
+                    rows={3}
                     value={form.notes}
                     onChange={(e) => setForm((f) => ({ ...f, notes: e.target.value }))}
                     placeholder="e.g. Blurry distant vision, digital screen fatigue, progressive power check, contact lens trial..."
@@ -395,17 +364,12 @@ function BookingSectionComponent() {
                 </div>
 
                 {/* Submit via WhatsApp */}
-                <button
-                  type="submit"
-                  className="w-full py-3.5 sm:py-4 bg-[#CC0000] text-white rounded-xl font-bold text-[15px] sm:text-[16px] shadow-lg hover:bg-[#DC143C] hover:shadow-xl active:scale-[0.99] transition-all duration-200 flex items-center justify-center gap-2.5 cursor-pointer mt-2"
-                >
-                  <svg viewBox="0 0 32 32" width="22" height="22" fill="white" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M16.004 2.667C8.637 2.667 2.667 8.636 2.667 16c0 2.344.636 4.627 1.844 6.627L2.667 29.333l6.906-1.812A13.26 13.26 0 0016.004 29.333C23.37 29.333 29.333 23.364 29.333 16S23.37 2.667 16.004 2.667zm-3.063 7.6c-.197 0-.518.074-.79.37-.272.296-1.04 1.016-1.04 2.477s1.065 2.873 1.213 3.07c.148.197 2.07 3.248 5.07 4.428 2.49.983 3.002.787 3.542.737.54-.049 1.74-.712 1.986-1.4.247-.687.247-1.276.173-1.4-.074-.123-.272-.197-.567-.345-.296-.148-1.74-.857-2.012-.955-.271-.099-.468-.148-.665.148-.196.296-.762.955-.934 1.153-.173.197-.345.222-.64.074-.296-.148-1.248-.46-2.378-1.467-.879-.783-1.472-1.75-1.645-2.047-.172-.296-.018-.456.13-.603.133-.133.296-.345.444-.518.148-.173.197-.296.296-.493.099-.197.049-.37-.025-.518-.074-.148-.657-1.618-.912-2.21-.24-.577-.487-.498-.665-.507-.173-.007-.37-.01-.567-.01z" />
-                  </svg>
+                <button type="submit" className="btn btn-whatsapp btn-lg mt-1 w-full">
+                  <WhatsAppIcon size={21} />
                   <span>Confirm Appointment via WhatsApp</span>
                 </button>
 
-                <p className="text-[12px] text-secondary text-center leading-normal">
+                <p className="text-center text-[13px] leading-normal text-ink/60">
                   Zero waiting queue upon arrival. Your appointment will be confirmed by our front desk within 1 hour.
                 </p>
               </form>
