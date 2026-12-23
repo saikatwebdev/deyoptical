@@ -66,6 +66,18 @@ export default {
         'brand-yellow': '#FFFF00',
         'brand-red': '#CC0000',
         'brand-crimson': '#DC143C',
+        // Premium redesign tokens: a warm near-black for text and dark surfaces,
+        // and a WhatsApp green dark enough for white text to pass WCAG AA (5:1).
+        ink: '#141416',
+        mist: '#F6F3EE',
+        whatsapp: '#0D8048',
+        'whatsapp-hover': '#0B6F3E',
+      },
+      boxShadow: {
+        soft: '0 1px 2px rgba(20,20,22,0.04), 0 10px 30px -14px rgba(20,20,22,0.16)',
+        lift: '0 2px 6px rgba(20,20,22,0.05), 0 24px 48px -20px rgba(20,20,22,0.28)',
+        glow: '0 14px 32px -12px rgba(204,0,0,0.6)',
+        'glow-green': '0 12px 28px -12px rgba(13,128,72,0.7)',
       },
       borderRadius: {
         DEFAULT: '0.25rem',

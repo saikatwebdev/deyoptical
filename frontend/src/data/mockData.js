@@ -100,7 +100,7 @@ export const PRODUCT_CATEGORIES = [
     badge: "Lab Precision",
     icon: "lens",
     image: "images/services/service-progressive-lenses.png",
-    description: "Beyond frames, vision accuracy depends on clinical lens engineering. We specialize in point-by-point digital free-form progressive lenses, high-index 1.74 ultra-thin profiles, photochromic transitions, and anti-glare hydrophobic multicoatings calibrated to your exact pupillary distance.",
+    description: "We specialize in point-by-point digital free-form progressive lenses, high-index 1.74 ultra-thin profiles, photochromic transitions, and anti-glare hydrophobic multicoatings calibrated to your exact pupillary distance.",
     highlights: [
       "Robotic computer-controlled diamond wheel edge profiling",
       "Seamless near-intermediate-distance transition corridor for presbyopia",

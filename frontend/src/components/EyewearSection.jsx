@@ -1,6 +1,7 @@
 import React, { useState, memo } from 'react';
 import { PRODUCT_CATEGORIES } from '../data/mockData.js';
 import { responsiveImage } from '../utils/images.js';
+import WhatsAppIcon from './WhatsAppIcon.jsx';
 
 const FRAME_CATEGORIES = PRODUCT_CATEGORIES.filter((c) =>
   ['cat-eyeglasses', 'cat-sunglasses', 'cat-designer', 'cat-kids'].includes(c.id)
@@ -18,107 +19,90 @@ const ICON_MAP = {
   lens: 'blur_circular',
 };
 
+const openWhatsApp = (text) => {
+  window.open(`https://wa.me/919064272877?text=${encodeURIComponent(text)}`, '_blank');
+};
+
+const CheckItem = ({ children }) => (
+  <li className="flex items-start gap-2.5 text-[13.5px] leading-snug text-ink/70">
+    <span className="mt-px flex h-[18px] w-[18px] flex-shrink-0 items-center justify-center rounded-full bg-primary/[0.1] text-primary">
+      <span className="material-symbols-outlined text-[13px]" style={{ fontVariationSettings: "'FILL' 1, 'wght' 600" }}>check</span>
+    </span>
+    <span>{children}</span>
+  </li>
+);
+
 const CategoryCard = memo(function CategoryCard({ cat }) {
   const handleWhatsApp = () => {
-    const msg = encodeURIComponent(
+    openWhatsApp(
       `Hello Dey Optical! 👋\n\nI'm interested in: *${cat.name}*\n\n` +
       `Tagline: ${cat.tagline}\n\n` +
       `Could you please share more details, pricing, and availability? Thank you!`
     );
-    window.open(`https://wa.me/919064272877?text=${msg}`, '_blank');
   };
 
   return (
-    <div className="group relative bg-white rounded-3xl overflow-hidden shadow-md border border-outline-variant/20 hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col">
-      {/* Photo with high visual priority */}
-      <div className="relative h-48 sm:h-52 overflow-hidden bg-surface-container">
+    <article className="card card-hover group flex flex-col overflow-hidden">
+      {/* Photo */}
+      <div className="relative aspect-[4/3] overflow-hidden bg-mist">
         <img
           {...responsiveImage(cat.image, '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw')}
           alt={`${cat.name} at Dey Optical, Beliatore`}
-          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+          className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
           loading="lazy"
           decoding="async"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
 
-        {/* Badge */}
-        <div className="absolute top-3 right-3">
-          <span className="bg-[#CC0000] text-white border border-[#FFFF00]/30 text-[11px] font-bold tracking-wide px-2.5 py-0.5 rounded-full shadow-sm">
-            {cat.badge}
-          </span>
-        </div>
-
-        {/* Icon */}
-        <div className="absolute bottom-3 left-3 w-9 h-9 rounded-xl bg-[#CC0000] text-white border border-[#FFFF00]/30 shadow-sm flex items-center justify-center">
-          <span
-            className="material-symbols-outlined text-white text-[19px]"
-            style={{ fontVariationSettings: "'FILL' 1" }}
-          >
+        <span className="on-dark absolute left-3 top-3 rounded-full border border-white/20 bg-black/45 px-3 py-1 text-[11.5px] font-semibold text-white backdrop-blur-md">
+          {cat.badge}
+        </span>
+        <span className="absolute bottom-3 left-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white text-primary shadow-soft">
+          <span className="material-symbols-outlined text-[21px]" style={{ fontVariationSettings: "'FILL' 1" }}>
             {ICON_MAP[cat.icon] || 'eyeglasses'}
           </span>
-        </div>
+        </span>
       </div>
 
       {/* Content */}
-      <div className="p-5 flex flex-col flex-1">
-        <h3 className="font-bold text-[16px] text-on-surface leading-tight mb-1">{cat.name}</h3>
-        <p className="text-[12px] text-[#CC0000] font-semibold mb-3">{cat.tagline}</p>
+      <div className="flex flex-1 flex-col p-5">
+        <h3 className="text-[17px] font-bold leading-snug tracking-[-0.01em] text-ink">{cat.name}</h3>
+        <p className="mt-1 text-[13px] font-semibold leading-snug text-primary">{cat.tagline}</p>
 
-        {/* Highlights */}
-        <ul className="space-y-1.5 mb-4 flex-1">
+        <ul className="mb-4 mt-4 flex-1 space-y-2">
           {cat.highlights.slice(0, 2).map((h) => (
-            <li key={h} className="flex items-start gap-2 text-[12px] text-secondary">
-              <span className="mt-0.5 w-3.5 h-3.5 rounded-full bg-[#CC0000]/15 flex items-center justify-center flex-shrink-0">
-                <span className="material-symbols-outlined text-[#CC0000] text-[10px]" style={{ fontVariationSettings: "'FILL' 1" }}>check</span>
-              </span>
-              <span className="line-clamp-2">{h}</span>
-            </li>
+            <CheckItem key={h}>{h}</CheckItem>
           ))}
         </ul>
 
-        {/* Brands */}
         {cat.availableBrands && cat.availableBrands.length > 0 && (
-          <div className="mb-4">
-            <div className="flex flex-wrap gap-1">
-              {cat.availableBrands.slice(0, 3).map((b) => (
-                <span key={b} className="bg-surface-container text-secondary text-[10px] font-medium px-2 py-0.5 rounded-md">
-                  {b}
-                </span>
-              ))}
-            </div>
+          <div className="mb-5 flex flex-wrap gap-1.5">
+            {cat.availableBrands.slice(0, 3).map((b) => (
+              <span key={b} className="chip chip-neutral font-medium">{b}</span>
+            ))}
           </div>
         )}
 
-        {/* CTA */}
-        <button
-          onClick={handleWhatsApp}
-          className="w-full py-2.5 rounded-xl font-bold text-[13px] transition-all duration-200 active:scale-95 flex items-center justify-center gap-2 bg-[#CC0000] text-white hover:bg-[#DC143C] shadow-sm hover:shadow-md cursor-pointer"
-        >
-          <svg viewBox="0 0 32 32" width="16" height="16" fill="white" xmlns="http://www.w3.org/2000/svg">
-            <path d="M16.004 2.667C8.637 2.667 2.667 8.636 2.667 16c0 2.344.636 4.627 1.844 6.627L2.667 29.333l6.906-1.812A13.26 13.26 0 0016.004 29.333C23.37 29.333 29.333 23.364 29.333 16S23.37 2.667 16.004 2.667zm-3.063 7.6c-.197 0-.518.074-.79.37-.272.296-1.04 1.016-1.04 2.477s1.065 2.873 1.213 3.07c.148.197 2.07 3.248 5.07 4.428 2.49.983 3.002.787 3.542.737.54-.049 1.74-.712 1.986-1.4.247-.687.247-1.276.173-1.4-.074-.123-.272-.197-.567-.345-.296-.148-1.74-.857-2.012-.955-.271-.099-.468-.148-.665.148-.196.296-.762.955-.934 1.153-.173.197-.345.222-.64.074-.296-.148-1.248-.46-2.378-1.467-.879-.783-1.472-1.75-1.645-2.047-.172-.296-.018-.456.13-.603.133-.133.296-.345.444-.518.148-.173.197-.296.296-.493.099-.197.049-.37-.025-.518-.074-.148-.657-1.618-.912-2.21-.24-.577-.487-.498-.665-.507-.173-.007-.37-.01-.567-.01z" />
-          </svg>
+        <button type="button" onClick={handleWhatsApp} className="btn btn-whatsapp btn-sm w-full">
+          <WhatsAppIcon size={17} />
           <span>Enquire on WhatsApp</span>
         </button>
       </div>
-    </div>
+    </article>
   );
 });
 
 const SubsectionHeader = memo(function SubsectionHeader({ title, count, icon }) {
   return (
-    <div className="flex items-center justify-between gap-3 mb-4 sm:mb-6">
-      <div className="flex items-center gap-2.5">
-        <span className="material-symbols-outlined text-[#CC0000] text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+    <div className="mb-5 flex items-center gap-3 sm:mb-7">
+      <span className="icon-tile h-10 w-10 rounded-xl">
+        <span className="material-symbols-outlined text-[21px]" style={{ fontVariationSettings: "'FILL' 1" }}>
           {icon}
         </span>
-        <h2 className="text-base sm:text-lg font-bold text-on-surface tracking-tight">{title}</h2>
-        {count !== undefined && (
-          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-[#CC0000]/10 text-[#CC0000]">
-            {count}
-          </span>
-        )}
-      </div>
-      <div className="flex-1 h-px bg-outline-variant/30 ml-2" />
+      </span>
+      <h2 className="text-[20px] font-bold tracking-[-0.015em] text-ink sm:text-[24px]">{title}</h2>
+      {count !== undefined && <span className="chip chip-red tabular-nums">{count}</span>}
+      <div className="ml-1 hidden h-px flex-1 bg-ink/[0.08] sm:block" />
     </div>
   );
 });
@@ -137,26 +121,20 @@ function EyewearSectionComponent() {
 
   return (
     <div className="relative">
-      {/* Category Filter Pills - Instant image-focused browsing */}
-      <div className="flex flex-wrap items-center gap-2 mb-6 sm:mb-8">
+      {/* Category filter pills (scroll sideways on small phones) */}
+      <div className="scrollbar-none -mx-5 mb-8 flex items-center gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:mb-10 sm:flex-wrap sm:px-0">
         {filterTabs.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
             <button
               key={tab.id}
+              type="button"
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 cursor-pointer ${
-                isActive
-                  ? 'bg-[#CC0000] text-white shadow-sm ring-2 ring-[#FFFF00]/40'
-                  : 'bg-surface-container hover:bg-surface-container-high text-on-surface-variant'
-              }`}
+              aria-pressed={isActive}
+              className={`filter-pill ${isActive ? 'filter-pill-active' : 'filter-pill-idle'}`}
             >
               <span>{tab.label}</span>
-              <span
-                className={`text-[11px] px-1.5 py-0.2 rounded-full ${
-                  isActive ? 'bg-white/20 text-white' : 'bg-outline-variant/30 text-secondary'
-                }`}
-              >
+              <span className={`filter-count ${isActive ? 'bg-white/20 text-white' : 'bg-ink/[0.06] text-ink/60'}`}>
                 {tab.count}
               </span>
             </button>
@@ -166,13 +144,13 @@ function EyewearSectionComponent() {
 
       {/* Spectacle Frames Section */}
       {showFrames && (
-        <div data-animate="fade-up" className="mb-10 sm:mb-12">
+        <div data-animate="fade-up" className="mb-12 sm:mb-16">
           <SubsectionHeader
             title="Spectacle Frames &amp; Sunglasses"
             count={FRAME_CATEGORIES.length}
             icon="eyeglasses"
           />
-          <div data-animate-stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+          <div data-animate-stagger className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
             {FRAME_CATEGORIES.map((cat) => (
               <CategoryCard key={cat.id} cat={cat} />
             ))}
@@ -182,107 +160,105 @@ function EyewearSectionComponent() {
 
       {/* Lens Technologies Section */}
       {showLenses && (
-        <div data-animate="fade-up" className="mb-10">
+        <div data-animate="fade-up" className="mb-12 sm:mb-16">
           <SubsectionHeader
             title="Lens Technologies &amp; Coatings"
             count={LENS_CATEGORIES.length}
             icon="blur_circular"
           />
-          <div data-animate-stagger className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
+          <div data-animate-stagger className="grid grid-cols-1 gap-5 lg:grid-cols-2 lg:gap-6">
             {LENS_CATEGORIES.map((cat) => (
-              <div
-                key={cat.id}
-                className="group bg-white rounded-3xl overflow-hidden shadow-md border border-outline-variant/20 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col md:flex-row"
-              >
+              <article key={cat.id} className="card card-hover group flex flex-col overflow-hidden md:flex-row">
                 {/* Image */}
-                <div className="relative md:w-56 lg:w-64 h-48 md:h-auto overflow-hidden flex-shrink-0 bg-surface-container">
+                <div className="relative aspect-[16/10] flex-shrink-0 overflow-hidden bg-mist md:aspect-auto md:w-60 lg:w-56 xl:w-64">
                   <img
                     {...responsiveImage(cat.image, '(min-width: 768px) 256px, 100vw')}
                     alt={`${cat.name} at Dey Optical, Beliatore`}
-                    className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.06]"
                     loading="lazy"
                     decoding="async"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-r from-black/50 via-transparent to-transparent" />
-                  <div className="absolute top-3 left-3">
-                    <span className="bg-[#CC0000] text-white border border-[#FFFF00]/30 text-[11px] font-bold tracking-wide px-2.5 py-0.5 rounded-full shadow-sm">
-                      {cat.badge}
-                    </span>
-                  </div>
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent md:bg-gradient-to-r" />
+                  <span className="on-dark absolute left-3 top-3 rounded-full border border-white/20 bg-black/45 px-3 py-1 text-[11.5px] font-semibold text-white backdrop-blur-md">
+                    {cat.badge}
+                  </span>
                 </div>
 
                 {/* Content */}
-                <div className="p-5 sm:p-6 flex flex-col flex-1">
-                  <div className="flex items-start gap-3 mb-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-[#CC0000]/10 text-[#CC0000] flex items-center justify-center flex-shrink-0">
-                      <span className="material-symbols-outlined text-[19px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                <div className="flex flex-1 flex-col p-5 sm:p-6">
+                  <div className="mb-3 flex items-start gap-3">
+                    <span className="icon-tile h-10 w-10 rounded-xl">
+                      <span className="material-symbols-outlined text-[21px]" style={{ fontVariationSettings: "'FILL' 1" }}>
                         {ICON_MAP[cat.icon] || 'lens'}
                       </span>
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-[16px] text-on-surface leading-tight">{cat.name}</h3>
-                      <p className="text-[12px] text-[#CC0000] font-semibold">{cat.tagline}</p>
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-[17px] font-bold leading-snug tracking-[-0.01em] text-ink">{cat.name}</h3>
+                      <p className="mt-0.5 text-[13px] font-semibold leading-snug text-primary">{cat.tagline}</p>
                     </div>
                   </div>
 
-                  <p className="text-[12px] sm:text-[13px] text-secondary leading-relaxed mb-3 line-clamp-2">
-                    {cat.description}
-                  </p>
+                  <p className="mb-4 line-clamp-3 text-[14px] leading-relaxed text-ink/65">{cat.description}</p>
 
-                  <ul className="space-y-1.5 mb-4 flex-1">
+                  <ul className="mb-4 flex-1 space-y-2">
                     {cat.highlights.slice(0, 2).map((h) => (
-                      <li key={h} className="flex items-start gap-2 text-[12px] text-secondary">
-                        <span className="mt-0.5 text-[#CC0000] material-symbols-outlined text-[13px]" style={{ fontVariationSettings: "'FILL' 1" }}>check_circle</span>
-                        <span className="line-clamp-1">{h}</span>
-                      </li>
+                      <CheckItem key={h}>{h}</CheckItem>
                     ))}
                   </ul>
 
-                  <div className="text-[11px] text-secondary mb-4">
-                    <span className="font-bold text-on-surface">Compatible: </span>
+                  <div className="mb-5 rounded-2xl bg-mist px-3.5 py-2.5 text-[12.5px] leading-snug text-ink/65">
+                    <span className="font-bold text-ink">Compatible: </span>
                     {cat.lensCompatibility}
                   </div>
 
                   <button
-                    onClick={() => {
-                      const msg = encodeURIComponent(
+                    type="button"
+                    onClick={() =>
+                      openWhatsApp(
                         `Hello Dey Optical! 👋\n\nI'm interested in: *${cat.name}*\n\n` +
                         `${cat.tagline}\n\nCould you share more details and pricing? Thank you!`
-                      );
-                      window.open(`https://wa.me/919064272877?text=${msg}`, '_blank');
-                    }}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#CC0000] text-white hover:bg-[#DC143C] font-bold text-[13px] active:scale-95 transition-all duration-200 shadow-sm self-start cursor-pointer"
+                      )
+                    }
+                    className="btn btn-whatsapp btn-sm w-full sm:w-auto sm:self-start"
                   >
-                    <svg viewBox="0 0 32 32" width="16" height="16" fill="white" xmlns="http://www.w3.org/2000/svg">
-                      <path d="M16.004 2.667C8.637 2.667 2.667 8.636 2.667 16c0 2.344.636 4.627 1.844 6.627L2.667 29.333l6.906-1.812A13.26 13.26 0 0016.004 29.333C23.37 29.333 29.333 23.364 29.333 16S23.37 2.667 16.004 2.667zm-3.063 7.6c-.197 0-.518.074-.79.37-.272.296-1.04 1.016-1.04 2.477s1.065 2.873 1.213 3.07c.148.197 2.07 3.248 5.07 4.428 2.49.983 3.002.787 3.542.737.54-.049 1.74-.712 1.986-1.4.247-.687.247-1.276.173-1.4-.074-.123-.272-.197-.567-.345-.296-.148-1.74-.857-2.012-.955-.271-.099-.468-.148-.665.148-.196.296-.762.955-.934 1.153-.173.197-.345.222-.64.074-.296-.148-1.248-.46-2.378-1.467-.879-.783-1.472-1.75-1.645-2.047-.172-.296-.018-.456.13-.603.133-.133.296-.345.444-.518.148-.173.197-.296.296-.493.099-.197.049-.37-.025-.518-.074-.148-.657-1.618-.912-2.21-.24-.577-.487-.498-.665-.507-.173-.007-.37-.01-.567-.01z" />
-                    </svg>
+                    <WhatsAppIcon size={17} />
                     <span>Enquire on WhatsApp</span>
                   </button>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
       )}
 
       {/* Bottom CTA */}
-      <div data-animate="fade-up" className="mt-8 sm:mt-10 text-center">
-        <div className="inline-flex flex-col sm:flex-row gap-4 items-center bg-surface-container-low border border-outline-variant/30 rounded-3xl p-5 sm:p-6 max-w-2xl mx-auto shadow-sm">
-          <div className="text-left">
-            <h2 className="font-bold text-[16px] sm:text-[17px] text-on-surface mb-0.5">Need help choosing your lenses or frame?</h2>
-            <p className="text-[13px] text-secondary">Our optometrists will help you select the ideal frame and power diopters for your eyes.</p>
+      <div data-animate="fade-up">
+        <div className="on-dark relative mx-auto max-w-4xl overflow-hidden rounded-[1.75rem] bg-ink p-6 text-white shadow-lift sm:p-8">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{ backgroundImage: 'radial-gradient(60% 140% at 100% 0%, rgba(204,0,0,0.35) 0%, rgba(204,0,0,0) 70%)' }}
+          />
+          <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-start gap-4">
+              <span className="hidden h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-white/[0.08] text-[#FFFF00] sm:flex">
+                <span className="material-symbols-outlined text-[24px]" style={{ fontVariationSettings: "'FILL' 1" }}>support_agent</span>
+              </span>
+              <div>
+                <h2 className="mb-1 text-[19px] font-bold leading-snug text-white sm:text-[21px]">Need help choosing your lenses or frame?</h2>
+                <p className="text-[14.5px] leading-relaxed text-white/65">Our optometrists will help you choose the right frame and lens power for your eyes.</p>
+              </div>
+            </div>
+            <a
+              href="https://wa.me/917551808245?text=Hello%20Dey%20Optical%20(Beliatore)!%20I%20need%20help%20choosing%20the%20right%20eyewear%20for%20my%20prescription."
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-whatsapp w-full flex-shrink-0 whitespace-nowrap sm:w-auto"
+            >
+              <WhatsAppIcon size={19} />
+              <span>Get Expert Advice</span>
+            </a>
           </div>
-          <a
-            href="https://wa.me/917551808245?text=Hello%20Dey%20Optical%20(Beliatore)!%20I%20need%20help%20choosing%20the%20right%20eyewear%20for%20my%20prescription."
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex-shrink-0 inline-flex items-center gap-2 px-5 py-2.5 bg-[#CC0000] hover:bg-[#DC143C] text-white rounded-xl font-bold text-[13px] sm:text-[14px] shadow-sm hover:shadow-md active:scale-95 transition-all duration-200 whitespace-nowrap"
-          >
-            <svg viewBox="0 0 32 32" width="18" height="18" fill="white" xmlns="http://www.w3.org/2000/svg">
-              <path d="M16.004 2.667C8.637 2.667 2.667 8.636 2.667 16c0 2.344.636 4.627 1.844 6.627L2.667 29.333l6.906-1.812A13.26 13.26 0 0016.004 29.333C23.37 29.333 29.333 23.364 29.333 16S23.37 2.667 16.004 2.667zm-3.063 7.6c-.197 0-.518.074-.79.37-.272.296-1.04 1.016-1.04 2.477s1.065 2.873 1.213 3.07c.148.197 2.07 3.248 5.07 4.428 2.49.983 3.002.787 3.542.737.54-.049 1.74-.712 1.986-1.4.247-.687.247-1.276.173-1.4-.074-.123-.272-.197-.567-.345-.296-.148-1.74-.857-2.012-.955-.271-.099-.468-.148-.665.148-.196.296-.762.955-.934 1.153-.173.197-.345.222-.64.074-.296-.148-1.248-.46-2.378-1.467-.879-.783-1.472-1.75-1.645-2.047-.172-.296-.018-.456.13-.603.133-.133.296-.345.444-.518.148-.173.197-.296.296-.493.099-.197.049-.37-.025-.518-.074-.148-.657-1.618-.912-2.21-.24-.577-.487-.498-.665-.507-.173-.007-.37-.01-.567-.01z" />
-            </svg>
-            <span>Get Expert Advice</span>
-          </a>
         </div>
       </div>
     </div>

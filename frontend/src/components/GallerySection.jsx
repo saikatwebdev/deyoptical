@@ -24,7 +24,7 @@ const GalleryCard = memo(function GalleryCard({ item, idx, onOpen }) {
   return (
     <div
       style={{ animationDelay: `${Math.min(idx, 12) * 45}ms` }}
-      className="gallery-card gallery-card-enter group relative aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden bg-surface-container-high cursor-pointer shadow-xs hover:shadow-xl transition-all duration-300 hover:-translate-y-1 select-none"
+      className="gallery-card gallery-card-enter group relative aspect-[4/5] cursor-pointer select-none overflow-hidden rounded-[1.25rem] bg-mist shadow-soft ring-1 ring-ink/[0.05] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-lift sm:aspect-[4/3] sm:rounded-[1.5rem]"
       onClick={() => onOpen(idx)}
       role="button"
       tabIndex={0}
@@ -38,8 +38,8 @@ const GalleryCard = memo(function GalleryCard({ item, idx, onOpen }) {
     >
       {/* Shimmer placeholder while image bytes download */}
       {!imgLoaded && (
-        <div className="absolute inset-0 bg-surface-container-high animate-pulse flex items-center justify-center">
-          <span className="material-symbols-outlined text-outline-variant/30 text-[28px]">
+        <div className="absolute inset-0 flex animate-pulse items-center justify-center bg-ink/[0.05]">
+          <span className="material-symbols-outlined text-[28px] text-ink/20">
             image
           </span>
         </div>
@@ -50,7 +50,7 @@ const GalleryCard = memo(function GalleryCard({ item, idx, onOpen }) {
         ref={imgRef}
         {...responsiveImage(item.img, '(min-width: 1280px) 300px, (min-width: 768px) 25vw, 50vw')}
         alt={item.sub ? `${item.title} – ${item.sub}` : item.title}
-        className={`w-full h-full object-cover transition-all duration-500 ease-out group-hover:scale-105 ${
+        className={`h-full w-full object-cover transition-all duration-700 ease-out group-hover:scale-[1.06] ${
           imgLoaded || isPriority ? 'opacity-100' : 'opacity-0'
         }`}
         loading={isPriority ? 'eager' : 'lazy'}
@@ -59,18 +59,18 @@ const GalleryCard = memo(function GalleryCard({ item, idx, onOpen }) {
         onLoad={() => setImgLoaded(true)}
       />
 
-      {/* Clean, image-focused hover overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex flex-col justify-between p-2.5 sm:p-3.5 pointer-events-none">
+      {/* Caption: always shown on phones (no hover there); revealed on hover from md up */}
+      <div className="pointer-events-none absolute inset-0 flex flex-col justify-between bg-gradient-to-t from-black/75 via-black/10 to-transparent p-3 transition-opacity duration-300 sm:p-4 md:opacity-0 md:group-hover:opacity-100">
         <div className="flex justify-end">
-          <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-black/40 backdrop-blur-md flex items-center justify-center text-[#FFFF00] shadow-sm">
-            <span className="material-symbols-outlined text-[16px] sm:text-[18px]">fullscreen</span>
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-md">
+            <span className="material-symbols-outlined text-[18px]">fullscreen</span>
           </span>
         </div>
         <div>
-          <span className="inline-block text-[10px] sm:text-[11px] font-bold uppercase tracking-wider text-[#FFFF00] mb-0.5">
+          <span className="mb-1 inline-block text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#FFFF00]">
             {item.cat}
           </span>
-          <h2 className="text-white text-xs sm:text-sm font-semibold leading-tight line-clamp-1 drop-shadow-xs">
+          <h2 className="line-clamp-2 text-[13.5px] font-semibold leading-snug text-white sm:text-[15px]">
             {item.title}
           </h2>
         </div>
@@ -85,29 +85,29 @@ const GalleryCard = memo(function GalleryCard({ item, idx, onOpen }) {
 function GallerySkeletonGrid() {
   return (
     <div
-      className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-5"
+      className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 md:gap-5"
       aria-busy="true"
       aria-label="Loading gallery photos"
     >
       {Array.from({ length: 8 }).map((_, i) => (
         <div
           key={i}
-          className="aspect-[4/3] rounded-xl sm:rounded-2xl overflow-hidden bg-surface-container-high/60 border border-outline-variant/15 relative animate-pulse shadow-xs"
+          className="relative aspect-[4/5] animate-pulse overflow-hidden rounded-[1.25rem] bg-ink/[0.05] sm:aspect-[4/3] sm:rounded-[1.5rem]"
         >
           {/* Shimmer gradient */}
-          <div className="absolute inset-0 bg-gradient-to-tr from-surface-container-high via-surface-container-highest/70 to-surface-container-high" />
+          <div className="absolute inset-0 bg-gradient-to-tr from-ink/[0.03] via-ink/[0.07] to-ink/[0.03]" />
 
           {/* Center icon placeholder */}
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="material-symbols-outlined text-outline-variant/25 text-[32px]">
+            <span className="material-symbols-outlined text-[32px] text-ink/15">
               image
             </span>
           </div>
 
           {/* Bottom tag & title placeholder */}
           <div className="absolute bottom-2.5 sm:bottom-3.5 left-2.5 sm:left-3.5 right-2.5 sm:right-3.5 space-y-1.5">
-            <div className="w-12 sm:w-14 h-2.5 sm:h-3 rounded-full bg-outline-variant/30" />
-            <div className="w-2/3 h-3 sm:h-3.5 rounded-full bg-outline-variant/20" />
+            <div className="h-2.5 w-12 rounded-full bg-ink/10 sm:h-3 sm:w-14" />
+            <div className="h-3 w-2/3 rounded-full bg-ink/[0.07] sm:h-3.5" />
           </div>
         </div>
       ))}
@@ -187,7 +187,7 @@ function GallerySectionComponent() {
   return (
     <div className="w-full relative">
       {/* ── FILTER PILLS (All, Store, Eyewear) ── */}
-      <div className="flex items-center gap-2 mb-6 overflow-x-auto pb-1 scrollbar-none">
+      <div className="scrollbar-none -mx-5 mb-6 flex items-center gap-2 overflow-x-auto px-5 pb-1 sm:mx-0 sm:mb-8 sm:px-0">
         {GALLERY_TAGS.map((tag) => {
           const count = tag === 'All'
             ? rawGallery.length
@@ -198,17 +198,12 @@ function GallerySectionComponent() {
               key={tag}
               onClick={() => setSelectedTag(tag)}
               disabled={isLoading}
-              className={`px-4 py-1.5 rounded-full text-xs sm:text-sm font-bold transition-all duration-200 cursor-pointer flex items-center gap-1.5 border whitespace-nowrap active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed ${
-                isActive
-                  ? 'bg-[#CC0000] text-white border-[#DC143C] shadow-md ring-2 ring-[#FFFF00]/40'
-                  : 'bg-surface-container-high/60 text-on-surface-variant hover:text-[#CC0000] border-outline-variant/30 hover:border-[#CC0000]/40 hover:bg-surface-container-high'
-              }`}
+              aria-pressed={isActive}
+              className={`filter-pill ${isActive ? 'filter-pill-active' : 'filter-pill-idle'}`}
             >
               <span>{tag}</span>
               <span
-                className={`text-[11px] font-semibold px-1.5 py-0.2 rounded-full ${
-                  isActive ? 'bg-white/20 text-[#FFFF00]' : 'bg-outline-variant/20 text-secondary'
-                }`}
+                className={`filter-count ${isActive ? 'bg-white/20 text-[#FFFF00]' : 'bg-ink/[0.06] text-ink/60'}`}
               >
                 {isLoading ? '…' : count}
               </span>
@@ -222,19 +217,20 @@ function GallerySectionComponent() {
 
       {/* ── ERROR STATE (Database connection failed) ── */}
       {!isLoading && error && rawGallery.length === 0 && (
-        <div className="text-center py-14 sm:py-18 bg-surface-container-low/50 rounded-3xl border border-outline-variant/30 max-w-lg mx-auto p-6 sm:p-8 my-4">
-          <div className="w-14 h-14 rounded-2xl bg-[#CC0000]/10 text-[#CC0000] flex items-center justify-center mx-auto mb-4">
+        <div className="card mx-auto my-4 max-w-lg p-7 text-center sm:p-10">
+          <div className="icon-tile mx-auto mb-4 h-14 w-14">
             <span className="material-symbols-outlined text-[30px]">cloud_off</span>
           </div>
-          <h3 className="text-base sm:text-lg font-bold text-on-surface mb-1">
+          <h3 className="mb-1 text-[17px] font-bold text-ink sm:text-[19px]">
             Unable to Load Gallery
           </h3>
-          <p className="text-xs sm:text-sm text-secondary mb-5 leading-relaxed">
+          <p className="mb-5 text-[14px] leading-relaxed text-ink/65">
             Could not connect to the database to fetch gallery photos. Please check your connection and try again.
           </p>
           <button
             onClick={() => fetchGallery && fetchGallery()}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#CC0000] text-white font-bold text-xs sm:text-sm hover:bg-[#DC143C] active:scale-95 transition-all shadow-md cursor-pointer"
+            type="button"
+            className="btn btn-primary btn-sm"
           >
             <span className="material-symbols-outlined text-[18px]">refresh</span>
             <span>Retry Loading</span>
@@ -244,14 +240,14 @@ function GallerySectionComponent() {
 
       {/* ── EMPTY STATE (No photos in database) ── */}
       {!isLoading && !error && rawGallery.length === 0 && (
-        <div className="text-center py-16 sm:py-20 bg-surface-container-low/50 rounded-3xl border border-dashed border-outline-variant/40 max-w-lg mx-auto p-6 sm:p-8 my-4">
-          <div className="w-14 h-14 rounded-2xl bg-surface-container-highest text-secondary flex items-center justify-center mx-auto mb-4">
-            <span className="material-symbols-outlined text-[32px] text-outline-variant">photo_library</span>
+        <div className="mx-auto my-4 max-w-lg rounded-[1.75rem] border border-dashed border-ink/15 bg-white/60 p-8 text-center sm:p-10">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-ink/[0.05]">
+            <span className="material-symbols-outlined text-[30px] text-ink/35">photo_library</span>
           </div>
-          <h3 className="text-base sm:text-lg font-bold text-on-surface mb-1">
+          <h3 className="mb-1 text-[17px] font-bold text-ink sm:text-[19px]">
             No Photos in Gallery
           </h3>
-          <p className="text-xs sm:text-sm text-secondary leading-relaxed">
+          <p className="text-[14px] leading-relaxed text-ink/65">
             No photos have been uploaded yet. Photos uploaded through the Admin Panel will appear here automatically.
           </p>
         </div>
@@ -261,7 +257,7 @@ function GallerySectionComponent() {
       {!isLoading && rawGallery.length > 0 && (
         <div
           ref={gridRef}
-          className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 md:gap-5"
+          className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4 md:gap-5"
         >
           {filteredItems.map((item, idx) => (
             <GalleryCard
@@ -276,12 +272,13 @@ function GallerySectionComponent() {
 
       {/* ── TAG-FILTER EMPTY STATE ── */}
       {!isLoading && rawGallery.length > 0 && filteredItems.length === 0 && (
-        <div className="text-center py-14 text-secondary bg-surface-container-lowest/50 rounded-2xl border border-dashed border-outline-variant/40 mt-4">
-          <span className="material-symbols-outlined text-[40px] text-outline-variant mb-2">photo_library</span>
-          <p className="text-sm font-medium">No photos found in "{selectedTag}".</p>
+        <div className="mt-4 rounded-[1.5rem] border border-dashed border-ink/15 bg-white/60 py-14 text-center text-ink/65">
+          <span className="material-symbols-outlined mb-2 text-[40px] text-ink/30">photo_library</span>
+          <p className="text-[14px] font-medium">No photos found in "{selectedTag}".</p>
           <button
             onClick={() => setSelectedTag('All')}
-            className="mt-2 text-xs font-bold text-[#CC0000] hover:underline cursor-pointer"
+            type="button"
+            className="mt-2 inline-flex min-h-[44px] cursor-pointer items-center text-[14px] font-bold text-primary hover:underline"
           >
             View all photos ({rawGallery.length})
           </button>
@@ -291,12 +288,15 @@ function GallerySectionComponent() {
       {/* ── LIGHTBOX MODAL (Full Preview & Gallery Navigation) ── */}
       {lightbox && currentItem && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6"
+          className="fixed inset-0 z-[80] flex items-center justify-center p-3 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label={currentItem.title}
           onClick={(e) => e.target === e.currentTarget && closeLightbox()}
         >
           {/* Backdrop */}
           <div
-            className="absolute inset-0 bg-black/92 backdrop-blur-md"
+            className="absolute inset-0 bg-black/90 backdrop-blur-md"
             onClick={closeLightbox}
           />
 
@@ -308,14 +308,15 @@ function GallerySectionComponent() {
             {/* Close button */}
             <button
               onClick={closeLightbox}
-              className="absolute -top-11 right-0 sm:-right-2 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/15 hover:bg-white/25 active:scale-95 flex items-center justify-center transition-all z-20 cursor-pointer text-white"
+              type="button"
+              className="on-dark fixed right-3 top-3 z-20 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur-md transition-all hover:bg-white/20 active:scale-95 sm:right-5 sm:top-5"
               aria-label="Close photo viewer"
             >
               <span className="material-symbols-outlined text-[20px] sm:text-[22px]">close</span>
             </button>
 
             {/* Main Full Photo View */}
-            <div className="relative w-full rounded-xl sm:rounded-2xl overflow-hidden shadow-2xl bg-black border border-white/10 flex items-center justify-center">
+            <div className="relative flex w-full items-center justify-center overflow-hidden rounded-[1.25rem] border border-white/10 bg-black shadow-2xl sm:rounded-[1.5rem]">
               <img
                 src={responsiveImage(currentItem.img).src}
                 alt={currentItem.title}
@@ -328,7 +329,8 @@ function GallerySectionComponent() {
                   e.stopPropagation();
                   lightboxPrev();
                 }}
-                className="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center transition-all cursor-pointer border border-white/20 active:scale-90"
+                type="button"
+                className="on-dark absolute left-2 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition-all hover:bg-black/80 active:scale-90 sm:left-4 sm:h-12 sm:w-12"
                 aria-label="Previous photo"
               >
                 <span className="material-symbols-outlined text-[20px] sm:text-[24px]">chevron_left</span>
@@ -338,7 +340,8 @@ function GallerySectionComponent() {
                   e.stopPropagation();
                   lightboxNext();
                 }}
-                className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-black/60 hover:bg-black/85 text-white flex items-center justify-center transition-all cursor-pointer border border-white/20 active:scale-90"
+                type="button"
+                className="on-dark absolute right-2 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/55 text-white backdrop-blur-md transition-all hover:bg-black/80 active:scale-90 sm:right-4 sm:h-12 sm:w-12"
                 aria-label="Next photo"
               >
                 <span className="material-symbols-outlined text-[20px] sm:text-[24px]">chevron_right</span>
@@ -347,34 +350,35 @@ function GallerySectionComponent() {
 
             {/* Photo Caption & Info */}
             <div className="mt-3 sm:mt-4 text-center max-w-xl px-4">
-              <h3 className="text-white font-bold text-sm sm:text-base md:text-lg">
+              <h3 className="text-[16px] font-bold text-white sm:text-[18px]">
                 {currentItem.title}
               </h3>
               {currentItem.sub && (
-                <p className="text-white/70 text-xs sm:text-sm mt-0.5">
+                <p className="mt-0.5 text-[13.5px] text-white/70">
                   {currentItem.sub}
                 </p>
               )}
               <div className="flex items-center justify-center gap-2.5 mt-2">
-                <span className="bg-[#CC0000] text-white text-[11px] font-bold px-2.5 py-0.5 rounded-full border border-[#FFFF00]/30 shadow-xs">
+                <span className="chip bg-primary text-white">
                   {currentItem.cat}
                 </span>
-                <span className="text-white/60 text-xs font-medium">
+                <span className="text-[13px] font-medium text-white/60 tabular-nums">
                   {lightbox.index + 1} of {lightbox.items.length}
                 </span>
               </div>
             </div>
 
             {/* Quick-Jump Thumbnail Strip */}
-            <div className="flex justify-center gap-1.5 sm:gap-2 mt-4 max-w-full overflow-x-auto pb-1 px-2 scrollbar-none">
+            <div className="scrollbar-none mt-4 flex max-w-full justify-start gap-2 overflow-x-auto px-2 pb-1 sm:justify-center">
               {lightbox.items.map((item, idx) => (
                 <button
                   key={item.id || item.galleryId || item._id || idx}
                   onClick={() => setLightbox((lb) => ({ ...lb, index: idx }))}
-                  className={`flex-shrink-0 w-11 h-11 sm:w-14 sm:h-14 rounded-lg overflow-hidden border-2 transition-all duration-200 cursor-pointer ${
+                  type="button"
+                  className={`h-12 w-12 flex-shrink-0 cursor-pointer overflow-hidden rounded-xl border-2 transition-all duration-200 sm:h-14 sm:w-14 ${
                     idx === lightbox.index
-                      ? 'border-[#FFFF00] scale-105 shadow-md opacity-100 ring-2 ring-[#CC0000]'
-                      : 'border-white/20 opacity-50 hover:opacity-85'
+                      ? 'border-[#FFFF00] opacity-100 shadow-md'
+                      : 'border-transparent opacity-50 hover:opacity-85'
                   }`}
                   aria-label={`Jump to photo ${idx + 1}`}
                 >

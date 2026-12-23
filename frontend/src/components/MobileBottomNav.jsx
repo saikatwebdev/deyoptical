@@ -2,30 +2,14 @@ import React, { memo } from 'react';
 import Link from './Link.jsx';
 import { NAV_HREF } from '../seo.js';
 
-function MobileBottomNavComponent({ currentPage, navigate }) {
-  const items = [
-    {
-      id: 'booking',
-      label: 'Booking',
-      icon: 'calendar_month',
-    },
-    {
-      id: 'gallery',
-      label: 'Gallery',
-      icon: 'photo_library',
-    },
-    {
-      id: 'home',
-      label: 'Home',
-      icon: 'home',
-    },
-    {
-      id: 'lenses',
-      label: 'Lens Info',
-      icon: 'visibility',
-    },
-  ];
+const ITEMS = [
+  { id: 'booking', label: 'Booking', icon: 'calendar_month' },
+  { id: 'gallery', label: 'Gallery', icon: 'photo_library' },
+  { id: 'home', label: 'Home', icon: 'home' },
+  { id: 'lenses', label: 'Lens Info', icon: 'visibility' },
+];
 
+function MobileBottomNavComponent({ currentPage, navigate }) {
   const handleItemClick = (id) => {
     navigate(id);
     if (id === 'home') {
@@ -36,58 +20,38 @@ function MobileBottomNavComponent({ currentPage, navigate }) {
   return (
     <nav
       aria-label="Mobile Navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#DC143C] border-t border-white/20 shadow-[0_-4px_24px_rgba(220,20,60,0.3)] pb-[env(safe-area-inset-bottom)] select-none outline-none focus:outline-none"
-      style={{ WebkitTapHighlightColor: 'transparent', outline: 'none' }}
+      className="fixed inset-x-0 bottom-0 z-40 select-none border-t border-ink/[0.06] bg-white/[0.92] pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_32px_-20px_rgba(20,20,22,0.35)] backdrop-blur-xl md:hidden"
     >
-      <div className="grid grid-cols-4 h-16 max-w-md mx-auto px-1 items-center outline-none">
-        {items.map((item) => {
+      <div className="mx-auto grid h-16 max-w-md grid-cols-4 items-center px-2">
+        {ITEMS.map((item) => {
           const isActive = currentPage === item.id;
           return (
             <Link
               key={item.id}
               to={NAV_HREF[item.id]}
               onNavigate={() => handleItemClick(item.id)}
-              className="relative flex flex-col items-center justify-center gap-1 transition-all duration-200 active:scale-95 cursor-pointer select-none py-1.5 outline-none focus:outline-none focus-visible:outline-none focus:ring-0 focus-visible:ring-0 ring-0 border-0 border-none shadow-none"
-              style={{
-                WebkitTapHighlightColor: 'transparent',
-                outline: 'none',
-                border: 'none',
-                WebkitUserSelect: 'none',
-              }}
               aria-current={isActive ? 'page' : undefined}
+              className="group flex h-full flex-col items-center justify-center gap-1 rounded-2xl transition-transform duration-200 active:scale-95"
             >
-              {/* Active / Inactive Pill backdrop */}
-              <div
-                className={`flex items-center justify-center w-12 h-7 rounded-full transition-all duration-300 ${
-                  isActive
-                    ? 'bg-white/20 border border-white/30 shadow-xs scale-105'
-                    : 'bg-transparent hover:bg-white/10 border border-transparent'
+              <span
+                className={`flex h-8 w-14 items-center justify-center rounded-full transition-colors duration-300 ${
+                  isActive ? 'bg-primary/[0.1] text-primary' : 'text-ink/60 group-hover:bg-ink/[0.04]'
                 }`}
-                style={{ outline: 'none' }}
               >
                 <span
-                  className="material-symbols-outlined text-[22px] text-white transition-transform duration-200"
+                  className="material-symbols-outlined text-[22px]"
                   style={{ fontVariationSettings: isActive ? "'FILL' 1" : "'FILL' 0" }}
                 >
                   {item.icon}
                 </span>
-              </div>
-
-              {/* Text label - Always crisp white */}
+              </span>
               <span
-                className={`text-[11px] leading-none tracking-tight transition-all duration-200 ${
-                  isActive
-                    ? 'font-bold text-white drop-shadow-xs'
-                    : 'font-medium text-white/85'
+                className={`text-[11px] leading-none tracking-tight transition-colors duration-200 ${
+                  isActive ? 'font-bold text-primary' : 'font-medium text-ink/65'
                 }`}
               >
                 {item.label}
               </span>
-
-              {/* Active top indicator dot */}
-              {isActive && (
-                <span className="absolute top-1 w-1.5 h-1.5 rounded-full bg-white shadow-xs" />
-              )}
             </Link>
           );
         })}

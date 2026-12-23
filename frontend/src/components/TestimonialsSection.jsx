@@ -86,10 +86,10 @@ export const AnimatedTestimonials = memo(function AnimatedTestimonials({
   const words = useMemo(() => (current?.quote ? current.quote.split(' ') : []), [current?.quote]);
 
   return (
-    <div className="relative grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-16 lg:gap-20 items-center">
-      {/* ── LEFT: Aceternity Stacked Image Display ── */}
-      <div className="relative">
-        <div className="relative h-80 sm:h-92 md:h-96 w-full max-w-md mx-auto">
+    <div className="relative grid grid-cols-1 items-center gap-10 md:grid-cols-2 md:gap-14 lg:gap-20">
+      {/* ── LEFT: stacked photos ── */}
+      <div className="relative px-4 pt-6 sm:px-6 md:px-0 md:pt-0">
+        <div className="relative mx-auto h-[19rem] w-full max-w-[22rem] sm:h-[22rem] md:h-[26rem] md:max-w-md">
           {testimonials.map((testimonial, index) => {
             const isActive = index === active;
             const rot = ROTATIONS[index % ROTATIONS.length];
@@ -100,8 +100,7 @@ export const AnimatedTestimonials = memo(function AnimatedTestimonials({
             return (
               <div
                 key={isActive ? `active-${testimonial.id || index}-${animSeed}` : `item-${testimonial.id || index}`}
-                className={`absolute inset-0 origin-bottom transition-all duration-500 ease-out ${isActive ? 'at-image-active' : ''
-                  }`}
+                className={`absolute inset-0 origin-bottom transition-all duration-500 ease-out ${isActive ? 'at-image-active' : ''}`}
                 style={{
                   zIndex,
                   opacity: isActive ? 1 : Math.max(0.3, 0.8 - diff * 0.18),
@@ -110,32 +109,29 @@ export const AnimatedTestimonials = memo(function AnimatedTestimonials({
                     : `rotate(${rot}deg) scale(${Math.max(0.88, 0.95 - diff * 0.03)}) translateY(${diff * 4}px)`,
                 }}
               >
-                <div className="relative h-full w-full rounded-3xl overflow-hidden shadow-2xl border border-white/40 bg-surface-container">
+                <div className="relative h-full w-full overflow-hidden rounded-[1.75rem] bg-mist shadow-lift ring-1 ring-black/5">
                   <img
                     {...responsiveImage(testimonial.src || testimonial.img, '(min-width: 768px) 448px, 90vw')}
                     alt={`${testimonial.name}, Dey Optical customer`}
                     draggable={false}
-                    className="h-full w-full object-cover object-center select-none"
+                    className="h-full w-full select-none object-cover object-center"
                     loading="lazy"
                     decoding="async"
                   />
-                  {/* Subtle vignette gradient */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent pointer-events-none" />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
 
-                  {/* Rating pill on image */}
-                  <div className="absolute top-4 left-4 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-full flex items-center gap-1.5 border border-white/20">
-                    <span className="material-symbols-outlined text-[#FFFF00] text-[16px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                  {/* Rating pill */}
+                  <div className="absolute left-4 top-4 flex items-center gap-1.5 rounded-full border border-white/20 bg-black/45 px-3 py-1.5 backdrop-blur-md">
+                    <span className="material-symbols-outlined text-[16px] text-[#FFFF00]" style={{ fontVariationSettings: "'FILL' 1" }}>
                       star
                     </span>
-                    <span className="text-white text-[12px] font-bold">
-                      {testimonial.rating || 5}.0
-                    </span>
+                    <span className="text-[12px] font-bold text-white">{testimonial.rating || 5}.0</span>
                   </div>
 
-                  {/* Verified patient badge */}
-                  <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white/90">
-                    <span className="text-[12px] font-semibold tracking-wide flex items-center gap-1 bg-black/50 backdrop-blur-sm px-2.5 py-1 rounded-lg">
-                      <span className="material-symbols-outlined text-[#FFFF00] text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                  {/* Verified badge */}
+                  <div className="absolute bottom-4 left-4 right-4 flex items-center text-white/90">
+                    <span className="flex items-center gap-1.5 rounded-full bg-black/45 px-3 py-1.5 text-[12px] font-semibold tracking-wide backdrop-blur-md">
+                      <span className="material-symbols-outlined text-[15px] text-[#FFFF00]" style={{ fontVariationSettings: "'FILL' 1" }}>
                         verified
                       </span>
                       Verified Consultation
@@ -148,93 +144,74 @@ export const AnimatedTestimonials = memo(function AnimatedTestimonials({
         </div>
       </div>
 
-      {/* ── RIGHT: Aceternity Animated Text & Controls ── */}
-      <div className="flex flex-col justify-between py-2 md:py-4">
-        <div key={`text-block-${animSeed}`}>
-          {/* Header & Rating */}
+      {/* ── RIGHT: quote and controls ── */}
+      <div className="flex flex-col justify-between md:py-4">
+        <div key={`text-block-${animSeed}`} className="min-h-[17rem] sm:min-h-[14rem]">
           <div className="at-meta-in">
-            <div className="flex items-center justify-between mb-3">
+            <div className="mb-4 flex items-center justify-between gap-3">
               <StarRating rating={current.rating || 5} />
-              <span className="text-[11px] font-bold tracking-widest uppercase text-primary bg-primary/10 px-3 py-1 rounded-full">
-                Patient Story
-              </span>
+              <span className="chip chip-red uppercase tracking-[0.12em]">Patient Story</span>
             </div>
 
-            <h3 className="text-2xl sm:text-3xl font-bold text-on-surface tracking-tight">
-              {current.name}
-            </h3>
-            <p className="text-sm font-medium text-secondary mt-1">
+            <h3 className="text-[26px] font-bold tracking-[-0.02em] text-ink sm:text-[30px]">{current.name}</h3>
+            <p className="mt-1 text-[14px] font-medium text-ink/60">
               {current.designation || current.role || 'Eyewear Patient'}
             </p>
           </div>
 
-          {/* Quote: Word-by-word blur-in animation */}
-          <div className="mt-6 md:mt-8 text-base sm:text-lg text-on-surface-variant leading-relaxed font-normal">
-            <span className="text-[40px] leading-none text-primary/30 font-serif mr-1.5 select-none align-top">
-              “
+          {/* Quote: word-by-word blur-in */}
+          <blockquote className="relative mt-6 text-[16.5px] font-normal leading-[1.7] text-ink/75 sm:text-[18px] md:mt-8">
+            <span aria-hidden="true" className="absolute -left-1 -top-5 select-none font-serif text-[64px] leading-none text-primary/15">“</span>
+            <span className="relative">
+              {words.map((word, index) => (
+                <AnimatedWord key={`${animSeed}-${index}`} text={word} delay={index * 20} />
+              ))}
             </span>
-            {words.map((word, index) => (
-              <AnimatedWord
-                key={`${animSeed}-${index}`}
-                text={word}
-                delay={index * 20}
-              />
-            ))}
-            <span className="text-[40px] leading-none text-primary/30 font-serif ml-1 select-none align-bottom">
-              ”
-            </span>
-          </div>
+          </blockquote>
         </div>
 
-        {/* ── Bottom Controls ── */}
-        <div className="flex flex-wrap items-center gap-4 pt-8 md:pt-12">
-          {/* Aceternity Signature Arrow Buttons */}
-          <div className="flex items-center gap-3">
-            {/* Prev button */}
+        {/* ── Controls ── */}
+        <div className="flex flex-wrap items-center gap-3 border-t border-ink/[0.07] pt-6 md:mt-10">
+          <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={handlePrev}
               aria-label="Previous testimonial"
-              className="h-10 w-10 rounded-full bg-surface-container-high hover:bg-primary hover:text-white text-on-surface flex items-center justify-center group/btn shadow-sm transition-all duration-200 active:scale-95 cursor-pointer"
+              className="icon-btn border border-ink/10 bg-white text-ink shadow-soft hover:border-primary hover:bg-primary hover:text-white"
             >
-              <span className="material-symbols-outlined text-[20px] group-hover/btn:rotate-12 transition-transform duration-300">
-                arrow_back
-              </span>
+              <span className="material-symbols-outlined text-[20px]">arrow_back</span>
             </button>
-
-            {/* Next button */}
             <button
+              type="button"
               onClick={handleNext}
               aria-label="Next testimonial"
-              className="h-10 w-10 rounded-full bg-surface-container-high hover:bg-primary hover:text-white text-on-surface flex items-center justify-center group/btn shadow-sm transition-all duration-200 active:scale-95 cursor-pointer"
+              className="icon-btn border border-ink/10 bg-white text-ink shadow-soft hover:border-primary hover:bg-primary hover:text-white"
             >
-              <span className="material-symbols-outlined text-[20px] group-hover/btn:-rotate-12 transition-transform duration-300">
-                arrow_forward
-              </span>
+              <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
             </button>
           </div>
 
-          {/* Slider Progress Indicator Dots */}
-          <div className="flex items-center gap-1.5">
+          {/* Progress dots */}
+          <div className="flex items-center">
             {testimonials.map((_, idx) => (
               <button
+                type="button"
                 key={idx}
                 onClick={() => handleSelect(idx)}
                 aria-label={`Jump to testimonial ${idx + 1}`}
-                className={`transition-all duration-300 rounded-full cursor-pointer ${idx === active
-                    ? 'w-7 h-2 bg-primary'
-                    : 'w-2 h-2 bg-outline-variant/60 hover:bg-primary/50'
-                  }`}
-              />
+                aria-current={idx === active ? 'true' : undefined}
+                className="flex h-11 cursor-pointer items-center px-1"
+              >
+                <span
+                  className={`block rounded-full transition-all duration-300 ${idx === active ? 'h-2 w-6 bg-primary' : 'h-2 w-2 bg-ink/15 hover:bg-primary/50'}`}
+                />
+              </button>
             ))}
           </div>
 
-          {/* Share Review CTA button */}
           {onOpenReviewModal && (
-            <button
-              onClick={onOpenReviewModal}
-              className="ml-auto inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary/10 hover:bg-primary text-primary hover:text-on-primary text-[13px] font-bold transition-all duration-200 active:scale-95 cursor-pointer shadow-xs"
-            >
-              <span className="material-symbols-outlined text-[16px]">rate_review</span>
+            <button type="button" onClick={onOpenReviewModal} className="btn btn-soft btn-sm ml-auto px-4">
+              <span className="material-symbols-outlined text-[18px]">rate_review</span>
               <span className="hidden sm:inline">Share Experience</span>
               <span className="sm:hidden">Review</span>
             </button>
@@ -244,6 +221,7 @@ export const AnimatedTestimonials = memo(function AnimatedTestimonials({
     </div>
   );
 });
+
 
 // ─── Section Wrapper with Header, Trust Strip, and Review Modal ───────────────
 function TestimonialsSectionComponent() {
@@ -310,25 +288,20 @@ function TestimonialsSectionComponent() {
   };
 
   return (
-    <div className="py-16 bg-gradient-to-b from-surface to-surface-container-low/50 relative overflow-hidden">
-      {/* Background ambient blurs */}
-      <div className="absolute top-10 left-10 w-96 h-96 bg-primary/5 rounded-full blur-3xl pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-80 h-80 bg-tertiary/5 rounded-full blur-3xl pointer-events-none" />
-
-      <div className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="section-y relative overflow-hidden bg-background">
+      <div className="page-x relative max-w-6xl">
         {/* ── Section Header ── */}
-        <div data-animate="fade-up" className="text-center mb-11">
-
-          <h2 className="text-[36px] md:text-[44px] font-bold text-on-surface tracking-tight leading-tight">
+        <div data-animate="fade-up" className="mx-auto mb-10 max-w-2xl text-center sm:mb-12">
+          <h2 className="h-section">
             Stories of Restored <span className="text-primary">Vision</span>
           </h2>
-          <p className="text-[16px] text-secondary mt-3 max-w-xl mx-auto">
-            Clinical precision meets compassionate care. Here is what our patients say about their eyecare journey at Dey Optical.
+          <p className="lead mx-auto mt-4 max-w-xl">
+            Here is what our patients say about their experience at Dey Optical.
           </p>
         </div>
 
-        {/* ── The Aceternity Animated Testimonials Component ── */}
-        <div data-animate="fade-up" className="bg-surface-container-lowest/80 backdrop-blur-sm p-6 sm:p-10 lg:p-12 rounded-3xl border border-outline-variant/30 shadow-xl">
+        {/* ── Testimonials slider ── */}
+        <div data-animate="fade-up" className="card p-5 sm:p-10 lg:p-12">
           <AnimatedTestimonials
             testimonials={testimonials}
             autoplay={!showModal}
@@ -336,177 +309,159 @@ function TestimonialsSectionComponent() {
           />
         </div>
 
-        {/* ── Trust Metrics Strip ── */}
-        <div data-animate-stagger className="grid grid-cols-1 sm:grid-cols-3 gap-6 mt-10">
+        {/* ── Trust Metrics ── */}
+        <div data-animate-stagger className="mt-5 grid grid-cols-1 gap-3 sm:mt-6 sm:grid-cols-3 sm:gap-5">
           {[
             {
               icon: 'star',
               value: '4.9 / 5.0',
               label: 'Verified Patient Rating',
               sub: 'Across 1,200+ Clinical Consultations',
-              color: 'text-amber-500',
-              bg: 'bg-amber-500/10',
+              tile: 'bg-amber-500/10 text-amber-600',
             },
             {
               icon: 'recommend',
               value: '99.4%',
               label: 'Refraction Accuracy',
               sub: 'Zero Eyestrain Guarantee',
-              color: 'text-primary',
-              bg: 'bg-primary/10',
+              tile: 'bg-primary/[0.08] text-primary',
             },
             {
               icon: 'diversity_3',
               value: '10,000+',
               label: 'Spectacles Dispensed',
               sub: 'Precision Zeiss & Essilor Partner',
-              color: 'text-tertiary',
-              bg: 'bg-tertiary/10',
+              tile: 'bg-tertiary/10 text-tertiary',
             },
           ].map((stat) => (
-            <div
-              key={stat.label}
-              className="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant/30 shadow-xs flex items-center gap-4 hover:-translate-y-1 transition-transform duration-200"
-            >
-              <div className={`w-12 h-12 rounded-xl ${stat.bg} ${stat.color} flex items-center justify-center flex-shrink-0`}>
+            <div key={stat.label} className="card card-hover flex items-center gap-4 p-5">
+              <span className={`flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl ${stat.tile}`}>
                 <span className="material-symbols-outlined text-[24px]" style={{ fontVariationSettings: "'FILL' 1" }}>
                   {stat.icon}
                 </span>
-              </div>
-              <div>
-                <div className="text-xl font-bold text-on-surface leading-tight font-mono-data">
-                  {stat.value}
-                </div>
-                <div className="text-sm font-semibold text-on-surface mt-0.5">
-                  {stat.label}
-                </div>
-                <div className="text-xs text-secondary">
-                  {stat.sub}
-                </div>
+              </span>
+              <div className="min-w-0">
+                <div className="text-[22px] font-bold leading-tight tracking-[-0.02em] text-ink tabular-nums">{stat.value}</div>
+                <div className="mt-0.5 text-[14px] font-semibold text-ink">{stat.label}</div>
+                <div className="text-[12.5px] text-ink/60">{stat.sub}</div>
               </div>
             </div>
           ))}
         </div>
       </div>
 
-      {/* ── Patient Review Submission Modal ── */}
+      {/* ── Patient Review Submission Dialog (bottom sheet on phones) ── */}
       {showModal && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
-          onClick={(e) => e.target === e.currentTarget && setShowModal(false)}
+          className="fixed inset-0 z-[80] flex items-end justify-center sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="review-dialog-title"
         >
-          {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity"
-            onClick={() => setShowModal(false)}
-          />
+          <div className="sheet-backdrop" onClick={() => setShowModal(false)} />
 
-          {/* Dialog Container */}
-          <div
-            ref={modalRef}
-            className="relative bg-surface-container-lowest rounded-3xl shadow-2xl w-full max-w-lg p-6 sm:p-8 z-10 border border-outline-variant/30 opacity-0"
-          >
-            {submitted ? (
-              <div className="text-center py-8">
-                <div className="w-16 h-16 rounded-full bg-primary/15 text-primary flex items-center justify-center mx-auto mb-4">
-                  <span
-                    className="material-symbols-outlined text-[36px]"
-                    style={{ fontVariationSettings: "'FILL' 1" }}
-                  >
-                    check_circle
-                  </span>
-                </div>
-                <h3 className="text-2xl font-bold text-on-surface mb-2">
-                  Thank You for Your Feedback!
-                </h3>
-                <p className="text-secondary text-sm max-w-sm mx-auto">
-                  Your review has been successfully submitted and added to our live patient testimonials.
-                </p>
-              </div>
-            ) : (
-              <>
-                <div className="flex items-center justify-between mb-6">
-                  <div>
-                    <h3 className="text-2xl font-bold text-on-surface">Share Your Experience</h3>
-                    <p className="text-xs text-secondary mt-0.5">Your feedback helps fellow patients find great eyecare</p>
-                  </div>
-                  <button
-                    onClick={() => setShowModal(false)}
-                    aria-label="Close review modal"
-                    className="w-9 h-9 rounded-xl hover:bg-surface-container-high flex items-center justify-center text-secondary hover:text-on-surface transition-colors cursor-pointer"
-                  >
-                    <span className="material-symbols-outlined text-[20px]">close</span>
-                  </button>
-                </div>
-
-                <form onSubmit={handleReviewSubmit} className="space-y-4">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-[13px] font-semibold text-on-surface mb-1.5">
-                        Your Full Name <span className="text-error">*</span>
-                      </label>
-                      <input
-                        type="text"
-                        required
-                        value={form.name}
-                        onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                        placeholder="e.g. Rahul Sen"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant/50 bg-surface text-on-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-[13px] font-semibold text-on-surface mb-1.5">
-                        Profession / Area
-                      </label>
-                      <input
-                        type="text"
-                        value={form.role}
-                        onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
-                        placeholder="e.g. Architect, Bankura"
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant/50 bg-surface text-on-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-[13px] font-semibold text-on-surface mb-1.5">
-                      Your Rating
-                    </label>
-                    <div className="bg-surface p-2.5 rounded-xl border border-outline-variant/40 inline-block">
-                      <StarRating
-                        rating={form.rating}
-                        interactive
-                        onRate={(r) => setForm((f) => ({ ...f, rating: r }))}
-                      />
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-[13px] font-semibold text-on-surface mb-1.5">
-                      Your Review & Experience <span className="text-error">*</span>
-                    </label>
-                    <textarea
-                      required
-                      rows={4}
-                      value={form.comment}
-                      onChange={(e) => setForm((f) => ({ ...f, comment: e.target.value }))}
-                      placeholder="Share details about your consultation with Dr. Dey, frame trial, lens fitting..."
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-outline-variant/50 bg-surface text-on-surface text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all resize-none"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    className="w-full py-3.5 bg-primary text-on-primary rounded-xl font-bold text-sm hover:bg-primary-container active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 shadow-sm cursor-pointer mt-2"
-                  >
-                    <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                      send
+          <div ref={modalRef} className="sheet opacity-0">
+            <div className="sheet-handle" aria-hidden="true" />
+            <div className="p-5 pb-[calc(1.25rem_+_env(safe-area-inset-bottom))] sm:p-8">
+              {submitted ? (
+                <div className="py-8 text-center">
+                  <span className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+                    <span className="material-symbols-outlined text-[36px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                      check_circle
                     </span>
-                    Publish Patient Story
-                  </button>
-                </form>
-              </>
-            )}
+                  </span>
+                  <h3 id="review-dialog-title" className="mb-2 text-[24px] font-bold text-ink">
+                    Thank You for Your Feedback!
+                  </h3>
+                  <p className="mx-auto max-w-sm text-[14px] text-ink/65">
+                    Your review has been successfully submitted and added to our live patient testimonials.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="mb-6 flex items-start justify-between gap-4">
+                    <div>
+                      <h3 id="review-dialog-title" className="text-[22px] font-bold tracking-[-0.01em] text-ink sm:text-[24px]">
+                        Share Your Experience
+                      </h3>
+                      <p className="mt-1 text-[13.5px] text-ink/60">Your feedback helps fellow patients find great eyecare</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowModal(false)}
+                      aria-label="Close review modal"
+                      className="icon-btn -mr-2 -mt-1 text-ink/60 hover:bg-ink/[0.05] hover:text-ink"
+                    >
+                      <span className="material-symbols-outlined text-[22px]">close</span>
+                    </button>
+                  </div>
+
+                  <form onSubmit={handleReviewSubmit} className="space-y-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                      <div>
+                        <label htmlFor="review-name" className="field-label">
+                          Your Full Name <span className="text-error">*</span>
+                        </label>
+                        <input
+                          id="review-name"
+                          type="text"
+                          required
+                          autoComplete="name"
+                          value={form.name}
+                          onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+                          placeholder="e.g. Rahul Sen"
+                          className="field"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="review-role" className="field-label">Profession / Area</label>
+                        <input
+                          id="review-role"
+                          type="text"
+                          value={form.role}
+                          onChange={(e) => setForm((f) => ({ ...f, role: e.target.value }))}
+                          placeholder="e.g. Architect, Bankura"
+                          className="field"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <span className="field-label">Your Rating</span>
+                      <div className="inline-block rounded-2xl border border-ink/[0.12] bg-white px-3 py-2">
+                        <StarRating
+                          rating={form.rating}
+                          interactive
+                          onRate={(r) => setForm((f) => ({ ...f, rating: r }))}
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label htmlFor="review-comment" className="field-label">
+                        Your Review & Experience <span className="text-error">*</span>
+                      </label>
+                      <textarea
+                        id="review-comment"
+                        required
+                        rows={4}
+                        value={form.comment}
+                        onChange={(e) => setForm((f) => ({ ...f, comment: e.target.value }))}
+                        placeholder="Share details about your consultation with Dr. Dey, frame trial, lens fitting..."
+                        className="field resize-none"
+                      />
+                    </div>
+
+                    <button type="submit" className="btn btn-primary btn-lg mt-2 w-full">
+                      <span className="material-symbols-outlined text-[19px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                        send
+                      </span>
+                      Publish Patient Story
+                    </button>
+                  </form>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}

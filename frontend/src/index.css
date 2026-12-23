@@ -2,45 +2,41 @@
 @tailwind base;
 @tailwind components;
 
-/* Disable browser default tap-highlight and black outline border on mobile click/tap */
-*,
-*::before,
-*::after {
-  -webkit-tap-highlight-color: transparent !important;
-}
+/* ─────────────────────────────────────────────────────────────────────────────
+   Base
+───────────────────────────────────────────────────────────────────────────── */
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
 
-button,
-a,
-[role="button"] {
-  -webkit-tap-highlight-color: transparent !important;
-  -webkit-touch-callout: none;
-}
+  body {
+    font-feature-settings: 'cv11', 'ss01';
+  }
 
-button:focus,
-button:focus-visible,
-button:active,
-a:focus,
-a:focus-visible,
-a:active {
-  outline: none !important;
-}
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
 
-nav button,
-header button,
-nav a,
-header a {
-  -webkit-tap-highlight-color: transparent !important;
-  outline: none !important;
-}
+  /* No grey flash on tap (mobile); keyboard users still get a visible focus ring. */
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
 
-nav button:focus,
-nav button:focus-visible,
-nav button:active,
-header button:focus,
-header button:focus-visible,
-header button:active {
-  outline: none !important;
-  -webkit-tap-highlight-color: transparent !important;
+  :focus {
+    outline: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid #CC0000;
+    outline-offset: 3px;
+  }
+
+  .on-dark :focus-visible,
+  .on-dark:focus-visible {
+    outline-color: #FFFF00;
+  }
 }
 
 .material-symbols-outlined {
@@ -70,364 +66,177 @@ header button:active {
   font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
 
-/* Subtle clinical frosted glass */
-.clinical-glass {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+/* ─────────────────────────────────────────────────────────────────────────────
+   Design system: shared building blocks used on every page.
+───────────────────────────────────────────────────────────────────────────── */
+@layer components {
+  /* Layout */
+  .page-x {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-6 lg:px-8;
+  }
+  .section-y {
+    @apply py-16 sm:py-20 lg:py-24;
+  }
+
+  /* Section headings */
+  .eyebrow {
+    @apply inline-flex items-center gap-2.5 text-[11.5px] font-semibold uppercase tracking-[0.16em] text-primary;
+  }
+  .eyebrow::before {
+    content: '';
+    @apply h-px w-6 bg-current opacity-60;
+  }
+  .eyebrow-center::after {
+    content: '';
+    @apply h-px w-6 bg-current opacity-60;
+  }
+  .h-section {
+    @apply text-[30px] font-bold leading-[1.12] tracking-[-0.025em] text-ink sm:text-[38px] lg:text-[44px];
+  }
+  .lead {
+    @apply text-[15.5px] leading-[1.7] text-ink/65 sm:text-[17px];
+    text-wrap: pretty;
+  }
+
+  /* Surfaces */
+  .card {
+    @apply rounded-[1.75rem] border border-ink/[0.07] bg-white shadow-soft;
+  }
+  .card-hover {
+    @apply transition-[transform,box-shadow] duration-300 ease-out hover:-translate-y-1 hover:shadow-lift;
+  }
+  .icon-tile {
+    @apply flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl bg-primary/[0.08] text-primary;
+  }
+
+  /* Buttons: one shape (pill), clear hierarchy, 48px touch target by default */
+  .btn {
+    @apply inline-flex min-h-[48px] cursor-pointer select-none items-center justify-center gap-2 rounded-full px-6 text-[15px] font-semibold leading-tight transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100;
+  }
+  .btn-sm {
+    @apply min-h-[44px] px-5 text-[14px];
+  }
+  .btn-lg {
+    @apply min-h-[56px] px-7 text-[16px];
+  }
+  .btn-primary {
+    @apply bg-gradient-to-r from-[#CC0000] to-[#DC143C] text-white shadow-glow hover:shadow-[0_18px_36px_-12px_rgba(204,0,0,0.7)] hover:brightness-110;
+  }
+  .btn-dark {
+    @apply bg-ink text-white hover:bg-ink/90;
+  }
+  .btn-light {
+    @apply border border-ink/10 bg-white text-ink shadow-[0_1px_2px_rgba(20,20,22,0.05)] hover:border-ink/25;
+  }
+  .btn-soft {
+    @apply bg-primary/[0.08] text-primary hover:bg-primary/[0.14];
+  }
+  .btn-glass {
+    @apply border border-white/20 bg-white/[0.08] text-white backdrop-blur-md hover:bg-white/[0.14];
+  }
+  .btn-whatsapp {
+    @apply bg-whatsapp text-white shadow-glow-green hover:bg-whatsapp-hover;
+  }
+
+  /* Chips, tags and filter pills */
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold leading-tight;
+  }
+  .chip-neutral {
+    @apply bg-ink/[0.05] text-ink/70;
+  }
+  .chip-red {
+    @apply bg-primary/[0.08] text-primary;
+  }
+  .filter-pill {
+    @apply inline-flex min-h-[44px] flex-shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-full border px-4 text-[14px] font-semibold transition-all duration-200 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .filter-pill-active {
+    @apply border-ink bg-ink text-white shadow-soft;
+  }
+  .filter-pill-idle {
+    @apply border-ink/10 bg-white text-ink/70 hover:border-ink/25 hover:text-ink;
+  }
+  .filter-count {
+    @apply rounded-full px-1.5 text-[11.5px] font-semibold tabular-nums;
+  }
+
+  /* Forms */
+  .field {
+    @apply block min-h-[50px] w-full rounded-2xl border border-ink/[0.12] bg-white px-4 py-3 text-[15px] text-ink shadow-[0_1px_2px_rgba(20,20,22,0.04)] transition placeholder:text-ink/40 focus:border-primary focus:outline-none focus:ring-4 focus:ring-primary/10;
+  }
+  .field-invalid {
+    @apply border-error bg-error-container/20 focus:border-error focus:ring-error/10;
+  }
+  .field-label {
+    @apply mb-1.5 block text-[13.5px] font-semibold text-ink/80;
+  }
+  .field-error {
+    @apply mt-1.5 text-[12.5px] font-medium text-error;
+  }
+
+  /* Dialogs: bottom sheet on phones, centred card from sm up */
+  .sheet-backdrop {
+    @apply fixed inset-0 bg-ink/60 backdrop-blur-sm;
+  }
+  .sheet {
+    @apply relative w-full max-h-[90svh] overflow-y-auto overscroll-contain rounded-t-[1.75rem] bg-white shadow-lift sm:max-w-lg sm:rounded-[1.75rem];
+  }
+  .sheet-handle {
+    @apply mx-auto mt-2.5 h-1 w-10 rounded-full bg-ink/15 sm:hidden;
+  }
+  .icon-btn {
+    @apply flex h-11 w-11 flex-shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors duration-200;
+  }
 }
+
+@layer utilities {
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────────────────────
+   Motion
+───────────────────────────────────────────────────────────────────────────── */
 
 /* Typewriter blinking cursor strand */
 @keyframes typewriterBlink {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0;
-  }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
 }
 
 .typewriter-cursor {
   animation: typewriterBlink 0.8s ease-in-out infinite;
 }
 
-/* View transition animation */
+/* Small entrance used by the admin panel and dialogs */
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.view-section {
-  animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fade-in {
   animation: fadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-/* ─────────────────────────────────────────────
-   Aceternity Moving Border — vanilla port
-   Works by placing a rotating conic-gradient
-   rotor behind the real button content.
-───────────────────────────────────────────── */
-.mbtn-outer {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 0.5rem;
-  padding: 1.5px;
-  overflow: hidden;
-  isolation: isolate;
-  vertical-align: middle;
+/* Bottom-sheet entrance (phones) */
+@keyframes sheetUp {
+  from { transform: translateY(24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
 }
 
-.mbtn-outer.mbtn-r-full {
-  border-radius: 9999px;
+.animate-sheet {
+  animation: sheetUp 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-.mbtn-outer.mbtn-r-xl {
-  border-radius: 0.75rem;
-}
-
-.mbtn-outer.mbtn-r-2xl {
-  border-radius: 1rem;
-}
-
-.mbtn-rotor {
-  position: absolute;
-  inset: 0;
-  width: 250%;
-  height: 250%;
-  top: -75%;
-  left: -75%;
-  background: conic-gradient(
-    from 0deg at 50% 50%,
-    transparent 0deg,
-    transparent 150deg,
-    rgba(255, 255, 0, 0.95) 175deg,
-    rgba(204, 0, 0, 1.00) 200deg,
-    rgba(220, 20, 60, 0.95) 225deg,
-    transparent 250deg,
-    transparent 360deg
-  );
-  animation: mbtn-spin 3s linear infinite;
-  pointer-events: none;
-}
-
-@keyframes mbtn-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-.mbtn-outer > button,
-.mbtn-outer > a {
-  position: relative;
-  z-index: 1;
-  border: none !important;
-  outline: none;
-  flex: 1;
-  align-self: stretch;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.mbtn-outer.mbtn-w-full {
-  display: flex;
-  width: 100%;
-}
-
-.mbtn-outer.mbtn-w-full > button,
-.mbtn-outer.mbtn-w-full > a {
-  flex: 1;
-  width: 100%;
-}
-
-[class*="grid"] > .mbtn-outer {
-  display: flex;
-  align-self: stretch;
-  width: 100%;
-}
-
-[class*="flex"] > .mbtn-outer:not(.mbtn-w-full) {
-  align-self: stretch;
-}
-
-.mbtn-outer:hover .mbtn-rotor {
-  animation-duration: 1.5s;
-}
-
-/* ── Aceternity 3D Card: base perspective wrapper ── */
-.ace-card-wrap {
-  perspective: 800px;
-  perspective-origin: center center;
-}
-
-.ace-card {
-  transform-style: preserve-3d;
-  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
-  will-change: transform;
-}
-
-.ace-card:hover {
-  box-shadow:
-    0 20px 60px -10px rgba(204, 0, 0, 0.18),
-    0 8px 24px -4px rgba(220, 20, 60, 0.14),
-    0 0 0 1px rgba(204, 0, 0, 0.12);
-}
-
-.ace-card-icon {
-  transform: translateZ(24px);
-  transition: transform 0.12s ease-out;
-}
-
-.ace-card-stat {
-  transform: translateZ(18px);
-  transition: transform 0.12s ease-out;
-}
-
-.ace-card-label {
-  transform: translateZ(12px);
-  transition: transform 0.12s ease-out;
-}
-
-.ace-card-sub {
-  transform: translateZ(8px);
-  transition: transform 0.12s ease-out;
-}
-
-.ace-card::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  opacity: 0;
-  background: radial-gradient(
-    600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
-    rgba(255, 255, 0, 0.15) 0%,
-    transparent 65%
-  );
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-  z-index: 1;
-}
-
-.ace-card:hover::before {
-  opacity: 1;
-}
-
-/* Shared background-lines wrapper */
-.bg-lines-wrap {
-  position: relative;
-  overflow: hidden;
-}
-
-.bg-lines-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-}
-
-.bg-lines-svg path {
-  stroke: rgba(204, 0, 0, 0.10);
-  stroke-width: 1;
-  fill: none;
-  stroke-dasharray: 1200;
-  stroke-dashoffset: 1200;
-  animation: bgLinesDraw 3.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-.bg-lines-svg path:nth-child(1)  { animation-delay: 0.00s; }
-.bg-lines-svg path:nth-child(2)  { animation-delay: 0.12s; }
-.bg-lines-svg path:nth-child(3)  { animation-delay: 0.24s; }
-.bg-lines-svg path:nth-child(4)  { animation-delay: 0.36s; }
-.bg-lines-svg path:nth-child(5)  { animation-delay: 0.48s; }
-.bg-lines-svg path:nth-child(6)  { animation-delay: 0.60s; }
-.bg-lines-svg path:nth-child(7)  { animation-delay: 0.72s; }
-.bg-lines-svg path:nth-child(8)  { animation-delay: 0.84s; }
-.bg-lines-svg path:nth-child(9)  { animation-delay: 0.96s; }
-.bg-lines-svg path:nth-child(10) { animation-delay: 1.08s; }
-.bg-lines-svg path:nth-child(11) { animation-delay: 1.20s; }
-.bg-lines-svg path:nth-child(12) { animation-delay: 0.06s; }
-.bg-lines-svg path:nth-child(13) { animation-delay: 0.18s; }
-.bg-lines-svg path:nth-child(14) { animation-delay: 0.30s; }
-.bg-lines-svg path:nth-child(15) { animation-delay: 0.42s; }
-.bg-lines-svg path:nth-child(16) { animation-delay: 0.54s; }
-.bg-lines-svg path:nth-child(17) { animation-delay: 0.66s; }
-.bg-lines-svg path:nth-child(18) { animation-delay: 0.78s; }
-.bg-lines-svg path:nth-child(19) { animation-delay: 0.90s; }
-.bg-lines-svg path:nth-child(20) { animation-delay: 1.02s; }
-
-@keyframes bgLinesDraw {
-  to { stroke-dashoffset: 0; }
-}
-
-.bg-lines-wrap > *:not(.bg-lines-svg) {
-  position: relative;
-  z-index: 1;
-}
-
-/* ── Animated Testimonials: image stack ── */
-#at-image-stack {
-  position: relative;
-  height: 440px;
-  width: 100%;
-}
-
-.at-img-card {
-  position: absolute;
-  inset: 0;
-  border-radius: 20px;
-  overflow: hidden;
-  will-change: transform, opacity;
-  transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1),
-              opacity  0.45s cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.at-img-card img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.at-img-card.at-active {
-  transform: rotate(0deg) translateY(0px) scale(1);
-  opacity: 1;
-  z-index: 5;
-}
-
-.at-img-card.at-behind-1 {
-  transform: rotate(4deg) translateY(-14px) scale(0.97);
-  opacity: 0.75;
-  z-index: 4;
-}
-
-.at-img-card.at-behind-2 {
-  transform: rotate(-3deg) translateY(-24px) scale(0.94);
-  opacity: 0.55;
-  z-index: 3;
-}
-
-.at-img-card.at-behind-3 {
-  transform: rotate(6deg) translateY(-32px) scale(0.91);
-  opacity: 0.35;
-  z-index: 2;
-}
-
-.at-img-card.at-hidden {
-  transform: rotate(0deg) translateY(60px) scale(0.88);
-  opacity: 0;
-  z-index: 1;
-  pointer-events: none;
-}
-
-.at-img-card.at-exit {
-  transform: translateY(-80px) scale(0.94) rotate(-6deg);
-  opacity: 0;
-  z-index: 6;
-  transition: transform 0.4s cubic-bezier(0.4, 0, 1, 1),
-              opacity 0.35s ease;
-}
-
-@keyframes at-fade-up {
-  from { opacity: 0; transform: translateY(18px); }
-  to   { opacity: 1; transform: translateY(0);    }
-}
-
-.at-text-anim {
-  animation: at-fade-up 0.45s cubic-bezier(0.23, 1, 0.32, 1) both;
-}
-
-.at-nav-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  border: 1.5px solid rgba(204, 0, 0, 0.25);
-  background: #ffffff;
-  color: #CC0000;
-  transition: background 0.2s, border-color 0.2s, transform 0.15s;
-}
-
-.at-nav-btn:hover {
-  background: #CC0000;
-  color: #FFFF00;
-  border-color: #CC0000;
-  transform: scale(1.08);
-}
-
-.at-star {
-  color: #FFFF00;
-  text-shadow: 0 0 1px rgba(180, 83, 9, 0.5);
-}
-
-/* ─────────────────────────────────────────────────────────────────────────────
-   Aceternity Animated Testimonials Keyframes (Static CSS Engine)
-───────────────────────────────────────────────────────────────────────────── */
+/* Testimonials: word-by-word blur-in, name/role entrance and card lift */
 @keyframes atWordBlurIn {
-  0% {
-    filter: blur(10px);
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  100% {
-    filter: blur(0px);
-    opacity: 1;
-    transform: translateY(0px);
-  }
+  0% { filter: blur(10px); opacity: 0; transform: translateY(6px); }
+  100% { filter: blur(0); opacity: 1; transform: translateY(0); }
 }
 
 .at-word-blur {
@@ -436,14 +245,8 @@ header button:active {
 }
 
 @keyframes atMetaIn {
-  0% {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0px);
-  }
+  0% { opacity: 0; transform: translateY(12px); }
+  100% { opacity: 1; transform: translateY(0); }
 }
 
 .at-meta-in {
@@ -451,18 +254,9 @@ header button:active {
 }
 
 @keyframes atImageLift {
-  0% {
-    opacity: 0.5;
-    transform: translateY(0px) scale(0.94) rotate(-3deg);
-  }
-  45% {
-    opacity: 0.95;
-    transform: translateY(-55px) scale(1.02) rotate(0deg);
-  }
-  100% {
-    opacity: 1;
-    transform: translateY(0px) scale(1) rotate(0deg);
-  }
+  0% { opacity: 0.5; transform: translateY(0) scale(0.94) rotate(-3deg); }
+  45% { opacity: 0.95; transform: translateY(-40px) scale(1.02) rotate(0deg); }
+  100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
 }
 
 .at-image-active {
@@ -488,32 +282,27 @@ header button:active {
   }
 }
 
-/* Subtle, polished hover lift for interactive cards, maintaining consistency */
-.hover-lift {
-  transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
-              border-color 0.28s ease;
-}
-
-.hover-lift:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 14px 32px -8px rgba(204, 0, 0, 0.14),
-              0 4px 12px -2px rgba(0, 0, 0, 0.04);
-}
-
-
-/* ── Offers Floating Button Blink ── */
-@keyframes offersBlink {
-  0%, 100% {
-    box-shadow: 0 0 6px 2px rgba(204, 0, 0, 0.6), 0 0 0 0 rgba(255, 255, 0, 0);
-  }
-  50% {
-    box-shadow: 0 0 16px 6px rgba(220, 20, 60, 0.8), 0 0 24px 8px rgba(255, 255, 0, 0.6);
-  }
+/* Offers button: one soft ring pulse instead of a flashing glow.
+   The ring is a pseudo-element animated with transform + opacity only, so it runs on
+   the compositor (animating box-shadow repainted the button every frame). */
+@keyframes offersPulse {
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(1.32); opacity: 0; }
 }
 
 .offers-fab {
-  animation: offersBlink 1.4s ease-in-out infinite;
+  box-shadow: 0 10px 28px -10px rgba(204, 0, 0, 0.65);
+}
+
+.offers-fab::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  border: 2px solid rgba(220, 20, 60, 0.7);
+  pointer-events: none;
+  animation: offersPulse 2.4s ease-out infinite;
+  will-change: transform, opacity;
 }
 
 /* ─────────────────────────────────────────────────────────────────────────────
@@ -546,7 +335,7 @@ header button:active {
   animation: deyFadeUp 0.38s cubic-bezier(0.33, 1, 0.68, 1) both;
 }
 
-/* Mobile hero: slow zoom-out on the active slide, and the story-style progress bar. */
+/* Hero: slow zoom-out on the active slide, and the story-style progress bar. */
 @keyframes heroKenBurns {
   from { transform: scale(1.1); }
   to   { transform: scale(1); }
@@ -555,10 +344,8 @@ header button:active {
   from { transform: scaleX(0); }
   to   { transform: scaleX(1); }
 }
-@media (max-width: 767px) {
-  .hero-kenburns {
-    animation: heroKenBurns 7s cubic-bezier(0.25, 0.6, 0.3, 1) both;
-  }
+.hero-kenburns {
+  animation: heroKenBurns 7s cubic-bezier(0.25, 0.6, 0.3, 1) both;
 }
 .hero-progress-fill {
   animation: heroProgress 4.5s linear both;
@@ -569,8 +356,16 @@ header button:active {
   [data-boot-reveal],
   .gallery-card-enter,
   .hero-kenburns,
-  .hero-progress-fill {
+  .hero-progress-fill,
+  .offers-fab::before,
+  .animate-sheet,
+  .at-word-blur,
+  .at-meta-in,
+  .at-image-active {
     animation: none;
+  }
+  .offers-fab::before {
+    display: none;
   }
 }
 

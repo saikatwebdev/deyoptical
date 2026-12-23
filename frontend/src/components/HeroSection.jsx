@@ -174,27 +174,37 @@ const StatsStrip = memo(function StatsStrip() {
     },
   ];
 
+  // Hairline dividers: a 2×2 grid on phones, one row of four from md up.
+  const dividers = [
+    'border-r border-b md:border-b-0',
+    'border-b md:border-b-0 md:border-r',
+    'border-r',
+    '',
+  ];
+
   return (
-    <div className="bg-[#CC0000] py-10 overflow-hidden border-y border-[#DC143C]/40">
+    <div className="on-dark relative overflow-hidden bg-ink">
       <div
-        ref={containerRef}
-        className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-6 md:gap-8"
-      >
-        {stats.map((stat) => (
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{ backgroundImage: 'radial-gradient(60% 120% at 50% 0%, rgba(204,0,0,0.28) 0%, rgba(204,0,0,0) 70%)' }}
+      />
+      <div ref={containerRef} className="page-x relative grid grid-cols-2 py-4 md:grid-cols-4 md:py-6">
+        {stats.map((stat, idx) => (
           <div
             key={stat.label}
-            className="stat-item opacity-0 flex flex-col items-center text-center group"
+            className={`stat-item group flex flex-col items-center border-white/[0.08] px-3 py-7 text-center opacity-0 md:py-8 ${dividers[idx]}`}
           >
             <span
-              className="material-symbols-outlined text-[#FFFF00] text-[28px] mb-2 group-hover:scale-110 transition-transform duration-200"
+              className="material-symbols-outlined mb-3 text-[24px] text-[#FFFF00] transition-transform duration-200 group-hover:scale-110"
               style={{ fontVariationSettings: "'FILL' 1" }}
             >
               {stat.icon}
             </span>
-            <span className="text-[32px] font-bold text-white tracking-tight leading-none tabular-nums min-h-[32px] flex items-center justify-center">
+            <span className="flex min-h-[34px] items-center justify-center text-[30px] font-bold leading-none tracking-[-0.02em] text-white tabular-nums sm:text-[36px]">
               {stat.displayValue}
             </span>
-            <span className="text-[13px] font-medium text-white/85 mt-1">
+            <span className="mt-2 text-[13px] font-medium text-white/65">
               {stat.label}
             </span>
           </div>
@@ -250,13 +260,52 @@ function HeroSectionComponent({ scrollTo, navigate }) {
 
   const pad = (n) => String(n).padStart(2, '0');
 
+  // Story-style slide indicator: label + counter, then one progress bar per slide.
+  // Shown under the nav bar on phones and at the bottom-left of the hero on desktop.
+  const renderIndicator = (className) => (
+    <div className={className}>
+      <div className="mb-2.5 flex items-end justify-between gap-4">
+        <span className="truncate text-[12px] font-medium text-white/65 md:text-[13px]">
+          {CAROUSEL_IMAGES[currentSlide].label}
+        </span>
+        <span className="flex-shrink-0 text-[11px] font-semibold tracking-[0.15em] text-white/90 tabular-nums">
+          {pad(currentSlide + 1)}
+          <span className="text-white/40"> / {pad(CAROUSEL_IMAGES.length)}</span>
+        </span>
+      </div>
+      <div className="flex gap-1.5">
+        {CAROUSEL_IMAGES.map((img, idx) => (
+          <button
+            key={img.src}
+            type="button"
+            onClick={() => goToSlide(idx)}
+            aria-label={`Go to slide ${idx + 1}`}
+            aria-current={idx === currentSlide ? 'true' : undefined}
+            className="-my-2.5 flex-1 cursor-pointer py-2.5"
+          >
+            <span className="relative block h-[3px] overflow-hidden rounded-full bg-white/20">
+              {idx < currentSlide && <span className="absolute inset-0 rounded-full bg-white/80" />}
+              {idx === currentSlide && (
+                <span
+                  key={`fill-${currentSlide}`}
+                  className={`absolute inset-0 origin-left rounded-full bg-[#FFFF00] ${showAllSlides ? 'hero-progress-fill' : ''}`}
+                  style={showAllSlides ? undefined : { transform: 'scaleX(0.12)' }}
+                />
+              )}
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+
   return (
     <>
       {/* ── HERO ──
-          Mobile (< md): full-height cinematic layout. Content sits on the lower part of
-          the photo, with stacked pill CTAs and a story-style slide indicator.
-          Desktop (md+): unchanged. */}
-      <div className="relative min-h-[100svh] md:min-h-screen flex items-end md:items-center overflow-hidden bg-black">
+          Full-height cinematic layout. On phones the content sits on the lower part of
+          the photo with stacked pill CTAs; the bottom padding keeps it clear of the
+          floating Offers/WhatsApp buttons. */}
+      <div className="on-dark relative flex min-h-[100svh] items-end overflow-hidden bg-black md:min-h-screen md:items-center">
         {/* Carousel background */}
         {CAROUSEL_IMAGES.map((img, idx) => (idx === 0 || showAllSlides) && (
           <div
@@ -267,7 +316,7 @@ function HeroSectionComponent({ scrollTo, navigate }) {
             <img
               {...responsiveImage(img.src, '100vw')}
               alt={idx === 0 ? `${img.label} at Dey Optical, Beliatore` : img.label}
-              className={`w-full h-full object-cover ${idx === currentSlide ? 'hero-kenburns' : ''}`}
+              className={`h-full w-full object-cover ${idx === currentSlide ? 'hero-kenburns' : ''}`}
               loading={idx === 0 ? 'eager' : 'lazy'}
               fetchpriority={idx === 0 ? 'high' : 'low'}
               decoding={idx === 0 ? 'sync' : 'async'}
@@ -279,7 +328,7 @@ function HeroSectionComponent({ scrollTo, navigate }) {
             with a faint brand-red glow behind the content. */}
         <div
           aria-hidden="true"
-          className="md:hidden absolute inset-0"
+          className="absolute inset-0 md:hidden"
           style={{
             backgroundImage:
               'radial-gradient(120% 60% at 0% 100%, rgba(204,0,0,0.38) 0%, rgba(204,0,0,0) 60%),' +
@@ -287,57 +336,30 @@ function HeroSectionComponent({ scrollTo, navigate }) {
           }}
         />
         {/* Desktop overlay */}
-        <div aria-hidden="true" className="hidden md:block absolute inset-0 bg-gradient-to-r from-black/75 via-black/50 to-black/20" />
-        <div aria-hidden="true" className="hidden md:block absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 hidden md:block"
+          style={{
+            backgroundImage:
+              'radial-gradient(70% 90% at 0% 100%, rgba(204,0,0,0.32) 0%, rgba(204,0,0,0) 60%),' +
+              'linear-gradient(to right, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.12) 100%),' +
+              'linear-gradient(to top, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.35) 100%)',
+          }}
+        />
 
         {/* Hero content */}
-        <div className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 min-h-[100svh] md:min-h-0 flex flex-col justify-between gap-8 short:gap-4 pt-[4.75rem] pb-[calc(12.75rem_+_env(safe-area-inset-bottom))] short:pb-[calc(12.25rem_+_env(safe-area-inset-bottom))] md:block md:py-32 md:pt-36">
-          {/* Mobile slide indicator (story style), just under the nav bar. The bottom
-              padding keeps the text and buttons clear of the floating Offers/WhatsApp buttons. */}
-          <div className="md:hidden hero-enter">
-            <div className="flex items-end justify-between gap-4 mb-2.5">
-              <span className="text-[12px] font-medium text-white/65 truncate">
-                {CAROUSEL_IMAGES[currentSlide].label}
-              </span>
-              <span className="text-[11px] font-semibold tabular-nums tracking-[0.15em] text-white/90 flex-shrink-0">
-                {pad(currentSlide + 1)}
-                <span className="text-white/40"> / {pad(CAROUSEL_IMAGES.length)}</span>
-              </span>
-            </div>
-            <div className="flex gap-1.5">
-              {CAROUSEL_IMAGES.map((img, idx) => (
-                <button
-                  key={img.src}
-                  type="button"
-                  onClick={() => goToSlide(idx)}
-                  aria-label={`Go to slide ${idx + 1}`}
-                  aria-current={idx === currentSlide ? 'true' : undefined}
-                  className="flex-1 py-2.5 -my-2.5 cursor-pointer"
-                >
-                  <span className="relative block h-[3px] rounded-full bg-white/20 overflow-hidden">
-                    {idx < currentSlide && <span className="absolute inset-0 rounded-full bg-white/80" />}
-                    {idx === currentSlide && (
-                      <span
-                        key={`fill-${currentSlide}`}
-                        className={`absolute inset-0 rounded-full bg-[#FFFF00] origin-left ${showAllSlides ? 'hero-progress-fill' : ''}`}
-                        style={showAllSlides ? undefined : { transform: 'scaleX(0.12)' }}
-                      />
-                    )}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
+        <div className="page-x relative z-10 flex min-h-[100svh] flex-col justify-between gap-8 pb-[calc(12.75rem_+_env(safe-area-inset-bottom))] pt-[4.75rem] short:gap-4 short:pb-[calc(12.25rem_+_env(safe-area-inset-bottom))] md:block md:min-h-0 md:py-32 md:pt-36">
+          {renderIndicator('hero-enter md:hidden')}
 
           <div className="max-w-2xl">
             {/* Entrance motion is pure CSS (index.css .hero-enter*) so the hero text
                 paints with the first frame instead of waiting for JavaScript. */}
             <div className="hero-enter">
-              <span className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-md text-white/90 text-[10px] tracking-[0.12em] min-[380px]:text-[10.5px] min-[380px]:tracking-[0.16em] whitespace-nowrap font-semibold uppercase pl-2.5 pr-3.5 py-1.5 rounded-full mb-5 short:mb-3.5 border border-white/15 md:bg-[#CC0000] md:backdrop-blur-sm md:text-white md:text-[12px] md:font-bold md:tracking-widest md:px-4 md:mb-6 md:border-[#FFFF00]/40 md:shadow-md">
-                <span className="material-symbols-outlined text-[#FFFF00] text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
+              <span className="mb-5 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-white/15 bg-white/10 py-1.5 pl-2.5 pr-3.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-white/90 backdrop-blur-md min-[380px]:text-[10.5px] min-[380px]:tracking-[0.16em] short:mb-3.5 md:mb-7 md:py-2 md:pl-3 md:pr-4 md:text-[12px]">
+                <span className="material-symbols-outlined text-[14px] text-[#FFFF00]" style={{ fontVariationSettings: "'FILL' 1" }}>verified</span>
                 Bankura's Trusted Optometric Clinic
               </span>
-              <h1 className="text-[clamp(2.4rem,10.5vw,3.25rem)] sm:text-[54px] md:text-[64px] lg:text-[72px] font-bold leading-[1.04] md:leading-[1.08] tracking-[-0.025em] md:tracking-tight text-white mb-5 short:mb-3 md:mb-4">
+              <h1 className="mb-5 text-[clamp(2.4rem,10.5vw,3.25rem)] font-bold leading-[1.04] tracking-[-0.025em] text-white short:mb-3 sm:text-[54px] md:mb-6 md:text-[66px] md:leading-[1.02] md:tracking-[-0.035em] lg:text-[76px]">
                 <span className="sr-only">Dey Optical, Beliatore: eye clinic and optical shop in Bankura. </span>
                 Try It.
                 <br />
@@ -345,13 +367,11 @@ function HeroSectionComponent({ scrollTo, navigate }) {
               </h1>
               <span
                 aria-hidden="true"
-                className="md:hidden short:hidden block w-14 h-[3px] rounded-full bg-gradient-to-r from-[#FFFF00] via-[#FACC15] to-[#CC0000] mb-5"
+                className="mb-5 block h-[3px] w-14 rounded-full bg-gradient-to-r from-[#FFFF00] via-[#FACC15] to-[#CC0000] short:hidden md:mb-7 md:w-16"
               />
             </div>
 
-            <p
-              className="hero-enter hero-enter-2 text-[15.5px] leading-[1.65] text-white/75 mb-7 short:text-[15px] short:leading-[1.55] short:mb-5 md:text-[20px] md:leading-relaxed md:text-white/80 md:mb-8 font-normal max-w-lg"
-            >
+            <p className="hero-enter hero-enter-2 mb-7 max-w-lg text-[15.5px] font-normal leading-[1.65] text-white/75 short:mb-5 short:text-[15px] short:leading-[1.55] md:mb-9 md:text-[19px] md:leading-relaxed md:text-white/80">
               Premium eyecare, boutique eyewear, and precision lens fabrication in Beliatore. Chamber consultations by Senior Eye Specialists &amp; Phaco Surgeons.
             </p>
 
@@ -359,20 +379,20 @@ function HeroSectionComponent({ scrollTo, navigate }) {
               <Link
                 to="/booking"
                 onNavigate={handleBookingClick}
-                className="group w-full h-14 short:h-[3.25rem] pl-6 pr-2 justify-between rounded-full bg-gradient-to-r from-[#CC0000] to-[#E11D48] shadow-[0_14px_32px_-10px_rgba(220,20,60,0.75)] ring-1 ring-inset ring-white/15 md:w-auto md:h-auto md:px-8 md:py-4 md:justify-start md:rounded-2xl md:bg-none md:bg-[#CC0000] md:shadow-xl md:ring-0 text-white text-[16px] font-bold hover:bg-[#DC143C] hover:shadow-2xl active:scale-[0.98] md:active:scale-95 transition-all duration-200 flex items-center gap-2 cursor-pointer"
+                className="group flex h-14 w-full cursor-pointer items-center justify-between gap-2 rounded-full bg-gradient-to-r from-[#CC0000] to-[#E11D48] pl-6 pr-2 text-[16px] font-bold text-white shadow-[0_14px_32px_-10px_rgba(220,20,60,0.75)] ring-1 ring-inset ring-white/15 transition-all duration-200 hover:brightness-110 active:scale-[0.98] short:h-[3.25rem] md:w-auto md:gap-6"
               >
-                <span className="flex items-center gap-2.5 md:gap-2">
+                <span className="flex items-center gap-2.5">
                   <span className="material-symbols-outlined text-[20px]" style={{ fontVariationSettings: "'FILL' 1" }}>calendar_month</span>
                   Book Appointment
                 </span>
-                <span aria-hidden="true" className="md:hidden w-10 h-10 rounded-full bg-white text-[#CC0000] flex items-center justify-center shadow-md transition-transform duration-200 group-active:translate-x-0.5">
+                <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#CC0000] shadow-md transition-transform duration-200 group-hover:translate-x-0.5 group-active:translate-x-0.5">
                   <span className="material-symbols-outlined text-[20px]">arrow_forward</span>
                 </span>
               </Link>
               <Link
                 to="/gallery"
                 onNavigate={handleGalleryClick}
-                className="w-full h-14 short:h-[3.25rem] justify-center rounded-full bg-white/[0.08] backdrop-blur-md border border-white/20 md:w-auto md:h-auto md:px-8 md:py-4 md:justify-start md:rounded-2xl md:bg-white/15 md:backdrop-blur-sm md:border-white/30 text-white hover:border-[#FFFF00]/60 hover:bg-[#FFFF00]/15 text-[16px] font-bold active:scale-[0.98] md:active:scale-95 transition-all duration-200 flex items-center gap-2 cursor-pointer"
+                className="flex h-14 w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.08] text-[16px] font-bold text-white backdrop-blur-md transition-all duration-200 hover:border-white/40 hover:bg-white/[0.14] active:scale-[0.98] short:h-[3.25rem] short:w-[calc(100%-4.5rem)] md:w-auto md:px-8"
               >
                 <span className="material-symbols-outlined text-[20px]">photo_library</span>
                 View Gallery
@@ -381,26 +401,11 @@ function HeroSectionComponent({ scrollTo, navigate }) {
           </div>
         </div>
 
-        {/* Carousel dots (desktop) */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 hidden md:flex gap-2 z-20">
-          {CAROUSEL_IMAGES.map((_, idx) => (
-            <button
-              key={idx}
-              onClick={() => goToSlide(idx)}
-              className={`transition-all duration-300 rounded-full ${idx === currentSlide
-                ? 'w-8 h-2.5 bg-[#FFFF00] shadow-sm'
-                : 'w-2.5 h-2.5 bg-white/50 hover:bg-white/80'
-                }`}
-              aria-label={`Go to slide ${idx + 1}`}
-            />
-          ))}
-        </div>
-
-        {/* Current slide label */}
-        <div className="absolute bottom-8 right-6 z-20 hidden md:block">
-          <span className="bg-black/40 backdrop-blur-sm text-white/80 text-[12px] font-medium px-3 py-1.5 rounded-full">
-            {CAROUSEL_IMAGES[currentSlide].label}
-          </span>
+        {/* Desktop slide indicator */}
+        <div className="absolute inset-x-0 bottom-10 z-20 hidden md:block">
+          <div className="page-x">
+            {renderIndicator('max-w-sm')}
+          </div>
         </div>
       </div>
 
@@ -408,97 +413,82 @@ function HeroSectionComponent({ scrollTo, navigate }) {
       <StatsStrip />
 
       {/* ── ABOUT SECTION ── */}
-      <div className="py-11 sm:py-14 lg:py-16 bg-surface">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+      <div className="section-y bg-background">
+        <div className="page-x">
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-20">
             {/* Left: Text */}
             <div data-animate="fade-up">
-              <span className="inline-flex items-center gap-2 bg-primary/10 text-primary text-[12px] font-bold tracking-widest uppercase px-4 py-1.5 rounded-full mb-4 sm:mb-5">
-                <span className="material-symbols-outlined text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>info</span>
-                About the Clinic
-              </span>
-              <h2 className="text-[30px] sm:text-[38px] md:text-[42px] font-bold text-on-surface tracking-tight leading-tight mb-4 sm:mb-5">
+              <span className="eyebrow">About the Clinic</span>
+              <h2 className="h-section mt-4">
                 Beliatore's Trusted<br />
                 <span className="text-primary">Eye Care Centre</span>
               </h2>
-              <p className="text-[15px] sm:text-[16px] text-on-surface-variant leading-relaxed mb-6 sm:mb-8">
-                Dey Optical blends clinical diagnostic precision with comprehensive eyewear curation. Serving Beliatore and Bankura with visiting senior ophthalmic surgeons, computerized refraction, and premium lenses tailored for every visual need.
+              <p className="lead mt-5">
+                Dey Optical combines clinical eye testing with a full eyewear store. We serve Beliatore and Bankura with visiting senior ophthalmic surgeons, computerized refraction and premium lenses for every prescription.
               </p>
 
-              <ul className="space-y-2.5 sm:space-y-3 mb-8 sm:mb-10">
+              <ul className="mt-8 divide-y divide-ink/[0.07] border-y border-ink/[0.07]">
                 {CHECKLIST.map((item) => (
-                  <li key={item} className="flex items-start gap-3 text-[14px] sm:text-[15px] text-on-surface-variant">
-                    <span className="mt-0.5 w-5 h-5 rounded-full bg-primary/15 flex items-center justify-center flex-shrink-0">
-                      <span className="material-symbols-outlined text-primary text-[14px]" style={{ fontVariationSettings: "'FILL' 1" }}>check</span>
+                  <li key={item} className="flex items-start gap-3.5 py-3.5 text-[15px] font-medium leading-snug text-ink/80">
+                    <span className="mt-px flex h-6 w-6 flex-shrink-0 items-center justify-center rounded-full bg-primary text-white shadow-[0_4px_10px_-4px_rgba(204,0,0,0.7)]">
+                      <span className="material-symbols-outlined text-[15px]" style={{ fontVariationSettings: "'FILL' 1, 'wght' 600" }}>check</span>
                     </span>
                     <span>{item}</span>
                   </li>
                 ))}
               </ul>
 
-              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-                <button
-                  onClick={() => scrollTo('doctors')}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-primary text-on-primary rounded-xl font-bold text-[15px] shadow-md hover:bg-primary/90 hover:shadow-lg active:scale-95 transition-all duration-200 cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>stethoscope</span>
+              <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+                <button type="button" onClick={() => scrollTo('doctors')} className="btn btn-primary w-full sm:w-auto">
+                  <span className="material-symbols-outlined text-[19px]" style={{ fontVariationSettings: "'FILL' 1" }}>stethoscope</span>
                   <span>Visiting Doctors</span>
                 </button>
-                <button
-                  onClick={handleBookingClick}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 bg-surface-container-high text-on-surface rounded-xl font-bold text-[15px] hover:bg-surface-container-highest active:scale-95 transition-all duration-200 cursor-pointer"
-                >
-                  <span className="material-symbols-outlined text-[18px]">calendar_month</span>
+                <Link to="/booking" onNavigate={handleBookingClick} className="btn btn-light w-full sm:w-auto">
+                  <span className="material-symbols-outlined text-[19px] text-primary">calendar_month</span>
                   <span>Book Appointment</span>
-                </button>
+                </Link>
               </div>
             </div>
 
-            {/* Right: Clinic showcase with Visiting Specialists badge (Fully Mobile Optimized) */}
-            <div data-animate="fade-up" className="relative mt-4 lg:mt-0">
-              <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl sm:shadow-2xl border border-outline-variant/30">
+            {/* Right: Clinic photo with the visiting specialists card */}
+            <div data-animate="fade-up" className="relative">
+              <div className="relative overflow-hidden rounded-[2rem] shadow-lift ring-1 ring-ink/[0.06]">
                 <img
                   {...responsiveImage('images/about/about-clinic.png', '(min-width: 1280px) 600px, (min-width: 1024px) 50vw, 100vw')}
                   alt="Inside the Dey Optical eye clinic in Beliatore, Bankura"
-                  className="w-full h-80 sm:h-96 md:h-[420px] object-cover object-[center_35%]"
+                  className="h-[25rem] w-full object-cover object-[center_35%] sm:h-[28rem] lg:h-[34rem]"
                   loading="lazy"
                   decoding="async"
                 />
-                {/* Overlay gradient at bottom for text contrast */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
 
-                {/* Visiting Specialists Floating Card (Responsive Stack on Mobile) */}
-                <div className="absolute bottom-3 left-3 right-3 sm:bottom-5 sm:left-5 sm:right-5 bg-white/95 backdrop-blur-md rounded-xl sm:rounded-2xl p-3.5 sm:p-4.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-xl border border-white/60">
-                  <div className="flex items-center gap-3 w-full sm:w-auto">
-                    <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl bg-[#CC0000]/15 text-[#CC0000] flex items-center justify-center flex-shrink-0">
-                      <span className="material-symbols-outlined text-[22px] sm:text-[26px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-                        stethoscope
-                      </span>
-                    </div>
+                {/* Location badge */}
+                <div className="on-dark absolute left-4 top-4 rounded-2xl border border-white/15 bg-black/40 px-3.5 py-2 backdrop-blur-md sm:left-5 sm:top-5">
+                  <div className="text-[15px] font-bold leading-none text-[#FFFF00] sm:text-[17px]">Beliatore</div>
+                  <div className="mt-1 text-[11px] font-medium text-white/80">Bankura, WB</div>
+                </div>
+
+                {/* Visiting Specialists card */}
+                <div className="absolute inset-x-3 bottom-3 flex flex-col gap-3.5 rounded-[1.4rem] border border-white/60 bg-white/[0.96] p-4 shadow-lift backdrop-blur-md sm:inset-x-5 sm:bottom-5 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+                  <div className="flex min-w-0 items-center gap-3.5">
+                    <span className="icon-tile">
+                      <span className="material-symbols-outlined text-[24px]" style={{ fontVariationSettings: "'FILL' 1" }}>stethoscope</span>
+                    </span>
                     <div className="min-w-0 flex-1">
-                      <div className="font-bold text-[14px] sm:text-[16px] text-on-surface truncate">Visiting Specialists</div>
-                      <div className="text-[11px] sm:text-[13px] text-secondary font-medium truncate">
+                      <div className="truncate text-[15px] font-bold text-ink sm:text-[16px]">Visiting Specialists</div>
+                      <div className="truncate text-[13px] font-medium text-ink/65">
                         Dr. S. Dandapath &bull; Optom. A. Patra
                       </div>
-                      <div className="text-[10px] sm:text-[11px] font-semibold text-[#CC0000] mt-0.5">
+                      <div className="mt-0.5 text-[12px] font-semibold text-primary">
                         Sunday &amp; Thursday Chambers
                       </div>
                     </div>
                   </div>
-                  <button
-                    onClick={() => scrollTo('doctors')}
-                    className="w-full sm:w-auto px-4 py-2 sm:py-2.5 rounded-xl bg-[#CC0000] hover:bg-[#DC143C] text-white text-[12px] sm:text-[13px] font-bold active:scale-[0.98] transition-all cursor-pointer whitespace-nowrap shadow-xs flex items-center justify-center gap-1.5"
-                  >
+                  <button type="button" onClick={() => scrollTo('doctors')} className="btn btn-dark btn-sm w-full whitespace-nowrap sm:w-auto">
                     <span>View Schedule</span>
-                    <span className="material-symbols-outlined text-[15px]">arrow_forward</span>
+                    <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
                   </button>
                 </div>
-              </div>
-
-              {/* Floating accent badge - safely positioned on mobile to prevent horizontal viewport overflow */}
-              <div className="absolute top-3 right-3 sm:-top-3 sm:-right-3 bg-[#CC0000] text-white rounded-xl sm:rounded-2xl px-3 sm:px-4 py-1.5 sm:py-2 shadow-lg border border-[#FFFF00]/40">
-                <div className="text-[15px] sm:text-[18px] font-bold leading-none text-[#FFFF00]">Beliatore</div>
-                <div className="text-[10px] sm:text-[11px] font-medium text-white/90">Bankura, WB</div>
               </div>
             </div>
           </div>

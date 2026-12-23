@@ -1,8 +1,13 @@
 import React, { useState, useEffect, memo } from 'react';
-import Link from '../components/Link.jsx';
+import PageHeader from '../components/PageHeader.jsx';
 import BookingSection from '../components/BookingSection.jsx';
 import DoctorPosterSection from '../components/DoctorPosterSection.jsx';
 import { useAdminData } from '../context/AdminDataContext.jsx';
+
+const TABS = [
+  { id: 'doctors', label: 'Visiting Doctor', icon: 'stethoscope' },
+  { id: 'shop', label: 'Shop & Clinic', icon: 'storefront' },
+];
 
 function BookingPageComponent({ navigate }) {
   const { doctors } = useAdminData();
@@ -27,74 +32,49 @@ function BookingPageComponent({ navigate }) {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background pt-20 sm:pt-24 pb-12 sm:pb-16">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Sleek, minimal header without lengthy descriptions or clutter */}
-        <div className="flex items-center justify-between py-3 sm:py-4 mb-4 sm:mb-6 border-b border-outline-variant/20">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 sm:gap-3">
-            <Link
-              to="/"
-              onNavigate={() => navigate('home')}
-              className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-secondary hover:text-[#CC0000] active:scale-95 transition-all cursor-pointer"
-            >
-              <span className="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
-              <span>Home</span>
-            </Link>
-            <span className="text-outline-variant/60 font-light" aria-hidden="true">/</span>
-            <h1 className="text-base sm:text-lg md:text-xl font-bold text-on-surface tracking-tight">
-              Book an Eye Appointment
-            </h1>
-          </nav>
-          <span className="text-[11px] sm:text-xs font-semibold px-2.5 py-1 rounded-full bg-[#CC0000]/10 text-[#CC0000] border border-[#CC0000]/20">
-            Online Chamber Desk
-          </span>
-        </div>
-
-        {/* ── Category Switcher Tabs: Visiting Doctor (Left) vs Shop & Clinic (Right) ── */}
-        <div className="flex items-center gap-2 sm:gap-3 mb-6 sm:mb-8 border-b border-outline-variant/20 pb-3 sm:pb-4 overflow-x-auto scrollbar-none">
-          {/* Left / First Tab: Visiting Doctor (Default) */}
-          <button
-            onClick={() => setActiveTab('doctors')}
-            className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer active:scale-95 whitespace-nowrap ${
-              activeTab === 'doctors'
-                ? 'bg-[#CC0000] text-white shadow-md ring-2 ring-[#FFFF00]/40'
-                : 'bg-surface-container hover:bg-surface-container-high text-on-surface-variant'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-              stethoscope
-            </span>
-            <span>Visiting Doctor</span>
-            {doctorsCount > 0 && (
-              <span
-                className={`text-[11px] px-1.5 py-0.2 rounded-full font-semibold ${
-                  activeTab === 'doctors'
-                    ? 'bg-white/20 text-[#FFFF00]'
-                    : 'bg-outline-variant/30 text-secondary'
+    <div className="min-h-screen bg-background pb-16 sm:pb-24">
+      <PageHeader navigate={navigate} title="Book an Eye Appointment" label="Online Chamber Desk">
+        {/* Category switcher: Visiting Doctor (default) vs Shop & Clinic */}
+        <div
+          role="tablist"
+          aria-label="Appointment type"
+          className="grid w-full grid-cols-2 gap-1 rounded-full border border-ink/[0.06] bg-white/70 p-1 shadow-soft backdrop-blur md:w-auto md:min-w-[22rem]"
+        >
+          {TABS.map((tab) => {
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full px-3 text-[14px] font-semibold transition-all duration-200 active:scale-[0.98] sm:px-5 ${
+                  isActive ? 'bg-ink text-white shadow-soft' : 'text-ink/65 hover:text-ink'
                 }`}
               >
-                {doctorsCount}
-              </span>
-            )}
-          </button>
-
-          {/* Right / Second Tab: Shop & Clinic */}
-          <button
-            onClick={() => setActiveTab('shop')}
-            className={`inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm transition-all duration-200 cursor-pointer active:scale-95 whitespace-nowrap ${
-              activeTab === 'shop'
-                ? 'bg-[#CC0000] text-white shadow-md ring-2 ring-[#FFFF00]/40'
-                : 'bg-surface-container hover:bg-surface-container-high text-on-surface-variant'
-            }`}
-          >
-            <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>
-              storefront
-            </span>
-            <span>Shop &amp; Clinic</span>
-          </button>
+                <span
+                  className="material-symbols-outlined text-[18px]"
+                  style={{ fontVariationSettings: `'FILL' ${isActive ? 1 : 0}` }}
+                >
+                  {tab.icon}
+                </span>
+                <span>{tab.label}</span>
+                {tab.id === 'doctors' && doctorsCount > 0 && (
+                  <span
+                    className={`filter-count ${isActive ? 'bg-white/20 text-[#FFFF00]' : 'bg-ink/[0.06] text-ink/60'}`}
+                  >
+                    {doctorsCount}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
+      </PageHeader>
 
-        {/* ── Content View ── */}
+      {/* ── Content View ── */}
+      <div className="page-x pt-8 sm:pt-12">
         {activeTab === 'doctors' ? (
           <div data-animate="fade-up">
             <DoctorPosterSection isEmbedded={true} />
